@@ -66,7 +66,7 @@ const Home = () => {
                     id="cta-goal"
                     size="lg"
                     variant="outline"
-                    className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary border-2 px-10 py-6 text-lg"
+                    className="border-primary-foreground text-primary hover:bg-primary-foreground hover:text-primary border-2 px-10 py-6 text-lg"
                     aria-label="Tell us your financial goal"
                   >
                     Tell Us Your Goal
