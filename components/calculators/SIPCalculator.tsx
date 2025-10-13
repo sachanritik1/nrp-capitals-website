@@ -7,6 +7,7 @@ import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { calculateSIP } from '@/lib/finance-utils';
+import InvestmentChart from './InvestmentChart';
 
 const SIPCalculator = () => {
   const [monthlyInvestment, setMonthlyInvestment] = useState(5000);
@@ -198,6 +199,13 @@ const SIPCalculator = () => {
           </div>
         </div>
       </div>
+
+      {/* Investment Chart */}
+      <InvestmentChart
+        monthlyInvestment={monthlyInvestment}
+        annualRate={expectedReturn}
+        years={timePeriod}
+      />
     </div>
   );
 };

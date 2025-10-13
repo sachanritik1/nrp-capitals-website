@@ -10,6 +10,7 @@ import {
   realRateOfReturn,
   calculateSIPForGoal,
 } from '@/lib/finance-utils';
+import RetirementChart from './RetirementChart';
 
 const RetirementCalculator = () => {
   const [currentAge, setCurrentAge] = useState(30);
@@ -299,6 +300,13 @@ const RetirementCalculator = () => {
           </div>
         </div>
       </div>
+
+      {/* Retirement Chart */}
+      <RetirementChart
+        monthlySIP={results.monthlySIP}
+        annualRate={expectedReturn}
+        yearsToRetirement={results.yearsToRetirement}
+      />
     </div>
   );
 };

@@ -6,6 +6,7 @@ import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { calculateSIPForGoal, calculateLumpSum } from '@/lib/finance-utils';
+import GoalChart from './GoalChart';
 
 const GoalCalculator = () => {
   const [targetAmount, setTargetAmount] = useState(1000000);
@@ -233,6 +234,14 @@ const GoalCalculator = () => {
           </div>
         </div>
       </div>
+
+      {/* Investment Chart */}
+      <GoalChart
+        monthlySIP={results.monthlySIP}
+        currentSavings={currentSavings}
+        annualRate={expectedReturn}
+        years={timePeriod}
+      />
     </div>
   );
 };
