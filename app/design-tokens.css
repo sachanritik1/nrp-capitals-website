@@ -1,34 +1,85 @@
+@theme {
+  /* Brand Colors - NRP Capitals */
+  --color-navy: hsl(213 72% 15%);          /* #0b2340 */
+  --color-gold: hsl(43 63% 52%);           /* #d4af37 */
+  --color-navy-light: hsl(213 50% 25%);
+  --color-navy-dark: hsl(213 80% 10%);
+  --color-gold-light: hsl(43 70% 65%);
+  --color-gold-dark: hsl(43 60% 42%);
+  
+  /* Semantic Tokens */
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(213 72% 15%);
+  
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(213 72% 15%);
+  
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(213 72% 15%);
+  
+  --color-primary: hsl(213 72% 15%);        /* Navy */
+  --color-primary-foreground: hsl(0 0% 100%);
+  
+  --color-secondary: hsl(213 40% 96%);
+  --color-secondary-foreground: hsl(213 72% 15%);
+  
+  --color-accent: hsl(43 63% 52%);          /* Gold */
+  --color-accent-foreground: hsl(213 72% 15%);
+  
+  --color-muted: hsl(213 20% 94%);
+  --color-muted-foreground: hsl(213 25% 45%);
+  
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  
+  --color-border: hsl(213 20% 88%);
+  --color-input: hsl(213 20% 88%);
+  --color-ring: hsl(43 63% 52%);
+  
+  /* Radius */
+  --radius-sm: calc(0.75rem - 4px);
+  --radius-md: calc(0.75rem - 2px);
+  --radius-lg: 0.75rem;
+  --radius-xl: calc(0.75rem + 4px);
+}
+
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Custom tokens for CSS usage */
+  --hero-gradient: linear-gradient(135deg, hsl(213 72% 15%), hsl(213 80% 10%));
+  --gold-gradient: linear-gradient(135deg, hsl(43 63% 52%), hsl(43 70% 65%));
+  --section-bg: 213 30% 98%;
+  --shadow-sm: 0 2px 8px hsl(213 72% 15% / 0.08);
+  --shadow-md: 0 4px 16px hsl(213 72% 15% / 0.12);
+  --shadow-lg: 0 8px 32px hsl(213 72% 15% / 0.16);
+  --shadow-gold: 0 4px 20px hsl(43 63% 52% / 0.25);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark {
+  --color-background: hsl(213 72% 8%);
+  --color-foreground: hsl(0 0% 98%);
+  
+  --color-card: hsl(213 60% 12%);
+  --color-card-foreground: hsl(0 0% 98%);
+  
+  --color-popover: hsl(213 60% 12%);
+  --color-popover-foreground: hsl(0 0% 98%);
+  
+  --color-primary: hsl(43 63% 52%);
+  --color-primary-foreground: hsl(213 72% 15%);
+  
+  --color-secondary: hsl(213 50% 20%);
+  --color-secondary-foreground: hsl(0 0% 98%);
+  
+  --color-accent: hsl(43 63% 52%);
+  --color-accent-foreground: hsl(213 72% 15%);
+  
+  --color-muted: hsl(213 40% 18%);
+  --color-muted-foreground: hsl(213 20% 65%);
+  
+  --color-border: hsl(213 40% 22%);
+  --color-input: hsl(213 40% 22%);
+  --color-ring: hsl(43 63% 52%);
+  
+  --section-bg: 213 65% 10%;
 }
