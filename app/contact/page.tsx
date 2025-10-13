@@ -1,3 +1,5 @@
+'use client';
+
 import { Mail, Phone, MapPin, Clock, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import LeadForm from '@/components/LeadForm';
