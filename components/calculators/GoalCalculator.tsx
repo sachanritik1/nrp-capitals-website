@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
+import { calculateSIPForGoal, calculateLumpSum } from '@/lib/finance-utils';
 
 const GoalCalculator = () => {
   const [targetAmount, setTargetAmount] = useState(1000000);
@@ -13,27 +14,30 @@ const GoalCalculator = () => {
   const [currentSavings, setCurrentSavings] = useState(0);
 
   const calculateGoal = () => {
-    const monthlyRate = expectedReturn / 12 / 100;
-    const months = timePeriod * 12;
-
     // Future value of current savings
     const futureValueCurrentSavings =
-      currentSavings * Math.pow(1 + monthlyRate, months);
+      currentSavings > 0
+        ? calculateLumpSum({
+            principal: currentSavings,
+            annualRate: expectedReturn,
+            years: timePeriod,
+          }).futureValue
+        : 0;
 
     // Remaining amount needed
     const remainingAmount = targetAmount - futureValueCurrentSavings;
 
-    // Monthly SIP required
+    // Monthly SIP required using the utility function
     const monthlySIP =
       remainingAmount > 0
-        ? remainingAmount /
-          (((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
-            (1 + monthlyRate))
+        ? calculateSIPForGoal(remainingAmount, expectedReturn, timePeriod)
         : 0;
 
     return {
       monthlySIP: Math.round(monthlySIP),
-      totalInvestment: Math.round(monthlySIP * months + currentSavings),
+      totalInvestment: Math.round(
+        monthlySIP * timePeriod * 12 + currentSavings,
+      ),
       futureValueCurrentSavings: Math.round(futureValueCurrentSavings),
     };
   };

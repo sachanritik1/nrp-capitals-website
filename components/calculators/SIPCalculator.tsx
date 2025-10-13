@@ -6,32 +6,18 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
+import { calculateSIP } from '@/lib/finance-utils';
 
 const SIPCalculator = () => {
   const [monthlyInvestment, setMonthlyInvestment] = useState(5000);
   const [expectedReturn, setExpectedReturn] = useState(12);
   const [timePeriod, setTimePeriod] = useState(10);
 
-  const calculateSIP = () => {
-    const monthlyRate = expectedReturn / 12 / 100;
-    const months = timePeriod * 12;
-
-    const futureValue =
-      monthlyInvestment *
-      ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
-      (1 + monthlyRate);
-
-    const totalInvestment = monthlyInvestment * months;
-    const estimatedReturns = futureValue - totalInvestment;
-
-    return {
-      futureValue: Math.round(futureValue),
-      totalInvestment: Math.round(totalInvestment),
-      estimatedReturns: Math.round(estimatedReturns),
-    };
-  };
-
-  const results = calculateSIP();
+  const results = calculateSIP({
+    monthlyInvestment,
+    annualRate: expectedReturn,
+    years: timePeriod,
+  });
 
   const exportToCSV = () => {
     const data = [
@@ -39,14 +25,8 @@ const SIPCalculator = () => {
       ['Monthly Investment', `₹${monthlyInvestment.toLocaleString('en-IN')}`],
       ['Expected Return Rate', `${expectedReturn}%`],
       ['Time Period', `${timePeriod} years`],
-      [
-        'Total Investment',
-        `₹${results.totalInvestment.toLocaleString('en-IN')}`,
-      ],
-      [
-        'Estimated Returns',
-        `₹${results.estimatedReturns.toLocaleString('en-IN')}`,
-      ],
+      ['Total Investment', `₹${results.totalInvested.toLocaleString('en-IN')}`],
+      ['Estimated Returns', `₹${results.returns.toLocaleString('en-IN')}`],
       ['Future Value', `₹${results.futureValue.toLocaleString('en-IN')}`],
       [''],
       ['Disclaimer: Illustrative only, not indicative of actual returns'],
@@ -156,14 +136,14 @@ const SIPCalculator = () => {
               <div className="border-border flex items-center justify-between border-b pb-4">
                 <span className="text-muted-foreground">Total Investment</span>
                 <span className="text-primary text-xl font-semibold">
-                  ₹{results.totalInvestment.toLocaleString('en-IN')}
+                  ₹{results.totalInvested.toLocaleString('en-IN')}
                 </span>
               </div>
 
               <div className="border-border flex items-center justify-between border-b pb-4">
                 <span className="text-muted-foreground">Estimated Returns</span>
                 <span className="text-accent text-xl font-semibold">
-                  ₹{results.estimatedReturns.toLocaleString('en-IN')}
+                  ₹{results.returns.toLocaleString('en-IN')}
                 </span>
               </div>
 
@@ -195,13 +175,13 @@ const SIPCalculator = () => {
                 <div
                   className="bg-primary"
                   style={{
-                    width: `${(results.totalInvestment / results.futureValue) * 100}%`,
+                    width: `${(results.totalInvested / results.futureValue) * 100}%`,
                   }}
                 />
                 <div
                   className="bg-accent"
                   style={{
-                    width: `${(results.estimatedReturns / results.futureValue) * 100}%`,
+                    width: `${(results.returns / results.futureValue) * 100}%`,
                   }}
                 />
               </div>

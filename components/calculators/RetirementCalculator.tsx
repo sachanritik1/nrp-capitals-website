@@ -5,6 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
+import {
+  inflationAdjustedValue,
+  realRateOfReturn,
+  calculateSIPForGoal,
+} from '@/lib/finance-utils';
 
 const RetirementCalculator = () => {
   const [currentAge, setCurrentAge] = useState(30);
@@ -19,26 +24,28 @@ const RetirementCalculator = () => {
     const yearsInRetirement = lifeExpectancy - retirementAge;
 
     // Future monthly expenses at retirement (adjusted for inflation)
-    const futureMonthlyExpenses =
-      monthlyExpenses * Math.pow(1 + inflationRate / 100, yearsToRetirement);
+    const futureMonthlyExpenses = inflationAdjustedValue(
+      monthlyExpenses,
+      inflationRate,
+      yearsToRetirement,
+    );
 
     // Annual expenses at retirement
     const annualExpensesAtRetirement = futureMonthlyExpenses * 12;
 
-    // Corpus required (using simplified calculation)
-    // Assumes returns continue post-retirement at same rate
-    const realReturn =
-      ((1 + expectedReturn / 100) / (1 + inflationRate / 100) - 1) * 100;
+    // Calculate real return rate
+    const realReturn = realRateOfReturn(expectedReturn, inflationRate);
+
+    // Corpus required using simplified calculation
     const corpusRequired =
       (annualExpensesAtRetirement * yearsInRetirement) / (1 + realReturn / 100);
 
-    // Monthly SIP to achieve corpus
-    const monthlyRate = expectedReturn / 12 / 100;
-    const months = yearsToRetirement * 12;
-    const monthlySIP =
-      corpusRequired /
-      (((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
-        (1 + monthlyRate));
+    // Monthly SIP to achieve corpus using utility function
+    const monthlySIP = calculateSIPForGoal(
+      corpusRequired,
+      expectedReturn,
+      yearsToRetirement,
+    );
 
     return {
       corpusRequired: Math.round(corpusRequired),
