@@ -1,4 +1,10 @@
-import { TrendingUp, PiggyBank, Banknote, ArrowRight } from 'lucide-react';
+import {
+  TrendingUp,
+  PiggyBank,
+  Banknote,
+  ArrowRight,
+  ArrowUpRight,
+} from 'lucide-react';
 import Link from 'next/link';
 import {
   Card,
@@ -14,6 +20,12 @@ const Tools = () => {
       description: 'Calculate your SIP amount and pension easily',
       icon: TrendingUp,
       href: '/tools/sip-calculator' as const,
+    },
+    {
+      title: 'Step-Up SIP',
+      description: 'Calculate SIP with annual increments for better returns',
+      icon: ArrowUpRight,
+      href: '/tools/stepup-sip-calculator' as const,
     },
     {
       title: 'Goal',

@@ -366,6 +366,167 @@ export const calculateSIP = ({
 };
 
 /**
+ * Calculates Step-Up SIP returns
+ * @param initialInvestment - Starting monthly SIP amount
+ * @param annualRate - Expected annual return rate
+ * @param years - Investment period in years
+ * @param stepUpPercentage - Increment percentage
+ * @param frequency - Step-up frequency: 'monthly' or 'yearly' (default: 'yearly')
+ * @returns Object with investment details
+ */
+export const calculateStepUpSIP = (
+  initialInvestment: number,
+  annualRate: number,
+  years: number,
+  stepUpPercentage: number,
+  frequency: 'monthly' | 'yearly' = 'yearly',
+) => {
+  const monthlyRate = getPeriodicRate(annualRate);
+  let totalInvested = 0;
+  let futureValue = 0;
+  let currentMonthlyInvestment = initialInvestment;
+
+  if (frequency === 'yearly') {
+    // Calculate year by year with annual step-up
+    for (let year = 0; year < years; year++) {
+      // Calculate for this year's monthly investments
+      for (let month = 0; month < 12; month++) {
+        const monthsRemaining = (years - year) * 12 - month;
+        totalInvested += currentMonthlyInvestment;
+        futureValue +=
+          currentMonthlyInvestment *
+          compoundFactor(monthlyRate, monthsRemaining);
+      }
+      // Increase investment for next year
+      currentMonthlyInvestment =
+        currentMonthlyInvestment * (1 + stepUpPercentage / 100);
+    }
+  } else {
+    // Monthly step-up
+    const totalMonths = years * 12;
+    for (let month = 0; month < totalMonths; month++) {
+      const monthsRemaining = totalMonths - month;
+      totalInvested += currentMonthlyInvestment;
+      futureValue +=
+        currentMonthlyInvestment * compoundFactor(monthlyRate, monthsRemaining);
+      // Increase investment for next month
+      currentMonthlyInvestment =
+        currentMonthlyInvestment * (1 + stepUpPercentage / 100);
+    }
+  }
+
+  const returns = futureValue - totalInvested;
+  const finalMonthlyInvestment =
+    frequency === 'yearly'
+      ? currentMonthlyInvestment / (1 + stepUpPercentage / 100)
+      : currentMonthlyInvestment / (1 + stepUpPercentage / 100);
+
+  return {
+    totalInvested,
+    futureValue,
+    returns,
+    absoluteReturn: returns,
+    absoluteReturnPercentage: (returns / totalInvested) * 100,
+    finalMonthlyInvestment,
+  };
+};
+
+/**
+ * Generates a complete compounding journey for Step-Up SIP
+ * @param initialInvestment - Starting monthly SIP amount
+ * @param annualRate - Expected annual return rate
+ * @param years - Investment period in years
+ * @param stepUpPercentage - Increment percentage
+ * @param frequency - Step-up frequency: 'monthly' or 'yearly' (default: 'yearly')
+ * @returns Array of year-wise data
+ */
+export const generateStepUpSIPJourney = (
+  initialInvestment: number,
+  annualRate: number,
+  years: number,
+  stepUpPercentage: number,
+  frequency: 'monthly' | 'yearly' = 'yearly',
+): Array<{
+  year: number;
+  monthlyInvestment: number;
+  yearlyInvestment: number;
+  totalInvested: number;
+  futureValue: number;
+  returns: number;
+}> => {
+  const monthlyRate = getPeriodicRate(annualRate);
+  let totalInvested = 0;
+  let futureValue = 0;
+  let currentMonthlyInvestment = initialInvestment;
+  const journey = [];
+
+  if (frequency === 'yearly') {
+    for (let year = 1; year <= years; year++) {
+      const yearlyInvestment = currentMonthlyInvestment * 12;
+
+      // Calculate this year's contribution to future value
+      for (let month = 0; month < 12; month++) {
+        const monthsRemaining = (years - year + 1) * 12 - month;
+        totalInvested += currentMonthlyInvestment;
+        futureValue +=
+          currentMonthlyInvestment *
+          compoundFactor(monthlyRate, monthsRemaining);
+      }
+
+      journey.push({
+        year,
+        monthlyInvestment: currentMonthlyInvestment,
+        yearlyInvestment,
+        totalInvested,
+        futureValue,
+        returns: futureValue - totalInvested,
+      });
+
+      // Step up for next year
+      currentMonthlyInvestment =
+        currentMonthlyInvestment * (1 + stepUpPercentage / 100);
+    }
+  } else {
+    // Monthly step-up: aggregate by year for display
+    const totalMonths = years * 12;
+    let monthlyInvestmentAtYearStart = initialInvestment;
+
+    for (let year = 1; year <= years; year++) {
+      let yearlyInvestment = 0;
+
+      for (let month = 0; month < 12; month++) {
+        const absoluteMonth = (year - 1) * 12 + month;
+        if (absoluteMonth >= totalMonths) break;
+
+        const monthsRemaining = totalMonths - absoluteMonth;
+        totalInvested += currentMonthlyInvestment;
+        yearlyInvestment += currentMonthlyInvestment;
+        futureValue +=
+          currentMonthlyInvestment *
+          compoundFactor(monthlyRate, monthsRemaining);
+
+        // Step up each month
+        currentMonthlyInvestment =
+          currentMonthlyInvestment * (1 + stepUpPercentage / 100);
+      }
+
+      journey.push({
+        year,
+        monthlyInvestment: monthlyInvestmentAtYearStart,
+        yearlyInvestment,
+        totalInvested,
+        futureValue,
+        returns: futureValue - totalInvested,
+      });
+
+      monthlyInvestmentAtYearStart = currentMonthlyInvestment;
+    }
+  }
+
+  return journey;
+};
+
+/**
  * Calculates SWP sustainability
  * @param params - SWP parameters
  * @returns Object with withdrawal details
