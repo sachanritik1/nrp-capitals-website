@@ -1,54 +1,70 @@
-import { TrendingUp, PiggyBank, Banknote } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import SIPCalculator from '@/components/calculators/SIPCalculator';
-import GoalCalculator from '@/components/calculators/GoalCalculator';
-import RetirementCalculator from '@/components/calculators/RetirementCalculator';
+import { TrendingUp, PiggyBank, Banknote, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 const Tools = () => {
+  const tools = [
+    {
+      title: 'SIP',
+      description: 'Calculate your SIP amount and pension easily',
+      icon: TrendingUp,
+      href: '/tools/sip-calculator' as const,
+    },
+    {
+      title: 'Goal',
+      description: 'Calculate your NPS amount and pension easily',
+      icon: PiggyBank,
+      href: '/tools/goal-calculator' as const,
+    },
+    {
+      title: 'Retirement',
+      description: 'The simplest RD Calculator out there',
+      icon: Banknote,
+      href: '/tools/retirement-calculator' as const,
+    },
+  ];
+
   return (
     <div id="tools">
       {/* Hero */}
       <section className="gradient-navy text-primary-foreground section-padding">
-        <div className="section-container space-y-6 text-center">
-          <h1 className="heading-xl">Financial Tools & Calculators</h1>
-          <p className="text-primary-foreground/90 mx-auto max-w-3xl text-xl">
-            Plan your financial future with our interactive calculators and
-            tools
+        <div className="section-container space-y-6">
+          <h1 className="heading-xl">Financial Planning Tools</h1>
+          <p className="text-primary-foreground/90 max-w-3xl text-xl">
+            Financial tools to help you manage finances ranging from FD
+            calculator to SSY.
           </p>
         </div>
       </section>
 
-      {/* Calculators */}
+      {/* Tools Grid */}
       <section className="section-padding bg-background">
         <div className="section-container max-w-5xl">
-          <Tabs defaultValue="sip" className="w-full">
-            <TabsList className="mb-12 grid w-full grid-cols-3">
-              <TabsTrigger value="sip" className="text-base">
-                <TrendingUp className="mr-2 h-4 w-4" />
-                SIP Calculator
-              </TabsTrigger>
-              <TabsTrigger value="goal" className="text-base">
-                <PiggyBank className="mr-2 h-4 w-4" />
-                Goal Calculator
-              </TabsTrigger>
-              <TabsTrigger value="retirement" className="text-base">
-                <Banknote className="mr-2 h-4 w-4" />
-                Retirement Calculator
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="sip">
-              <SIPCalculator />
-            </TabsContent>
-
-            <TabsContent value="goal">
-              <GoalCalculator />
-            </TabsContent>
-
-            <TabsContent value="retirement">
-              <RetirementCalculator />
-            </TabsContent>
-          </Tabs>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {tools.map((tool) => (
+              <Link key={tool.href} href={tool.href} className="group">
+                <Card className="hover:border-accent h-full transition-all hover:shadow-lg">
+                  <CardHeader>
+                    <div className="bg-accent/10 mb-4 flex h-12 w-12 items-center justify-center rounded-lg">
+                      <tool.icon className="text-accent h-6 w-6" />
+                    </div>
+                    <CardTitle className="flex items-center justify-between">
+                      {tool.title}
+                      <ArrowRight className="text-muted-foreground h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    </CardTitle>
+                    <CardDescription className="text-base">
+                      {tool.description}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
