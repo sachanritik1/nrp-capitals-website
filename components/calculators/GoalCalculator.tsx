@@ -35,6 +35,10 @@ const goalCalculatorSchema = z.object({
     .min(1, 'Minimum return rate is 1%')
     .max(30, 'Maximum return rate is 30%'),
   currentSavings: z.number().min(0, 'Current savings cannot be negative'),
+  inflationRate: z
+    .number()
+    .min(0, 'Minimum inflation rate is 0%')
+    .max(20, 'Maximum inflation rate is 20%'),
 });
 
 const GoalCalculator = () => {
@@ -48,6 +52,7 @@ const GoalCalculator = () => {
       timePeriod: 10,
       expectedReturn: 12,
       currentSavings: 0,
+      inflationRate: 5,
     },
   });
 
@@ -58,10 +63,21 @@ const GoalCalculator = () => {
         timePeriod: state.values.timePeriod,
         expectedReturn: state.values.expectedReturn,
         currentSavings: state.values.currentSavings,
+        inflationRate: state.values.inflationRate,
       })}
     >
-      {({ targetAmount, timePeriod, expectedReturn, currentSavings }) => {
+      {({
+        targetAmount,
+        timePeriod,
+        expectedReturn,
+        currentSavings,
+        inflationRate,
+      }) => {
         const calculateGoal = () => {
+          // Adjust target amount for inflation
+          const inflationAdjustedTarget =
+            targetAmount * Math.pow(1 + inflationRate / 100, timePeriod);
+
           // Future value of current savings
           const futureValueCurrentSavings =
             currentSavings > 0
@@ -73,7 +89,8 @@ const GoalCalculator = () => {
               : 0;
 
           // Remaining amount needed
-          const remainingAmount = targetAmount - futureValueCurrentSavings;
+          const remainingAmount =
+            inflationAdjustedTarget - futureValueCurrentSavings;
 
           // Monthly SIP required using the utility function
           const monthlySIP =
@@ -87,6 +104,7 @@ const GoalCalculator = () => {
               monthlySIP * timePeriod * 12 + currentSavings,
             ),
             futureValueCurrentSavings: Math.round(futureValueCurrentSavings),
+            inflationAdjustedTarget: Math.round(inflationAdjustedTarget),
           };
         };
 
@@ -272,6 +290,50 @@ const GoalCalculator = () => {
                     </div>
                   )}
                 </form.Field>
+
+                <form.Field
+                  name="inflationRate"
+                  validators={{
+                    onChange: goalCalculatorSchema.shape.inflationRate,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">
+                        Expected Inflation Rate (% p.a.)
+                      </Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="inflationRate"
+                          className="flex-1"
+                        />
+                        <span className="text-muted-foreground text-sm">%</span>
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={0}
+                        max={20}
+                        step={0.5}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>0%</span>
+                        <span>20%</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
               </div>
 
               {/* Results */}
@@ -293,12 +355,23 @@ const GoalCalculator = () => {
 
                     <div className="border-border flex items-center justify-between border-b pb-4">
                       <span className="text-muted-foreground">
-                        Target Amount
+                        Target Amount (Today)
                       </span>
                       <span className="text-primary text-xl font-semibold">
                         {formatCurrency(targetAmount)}
                       </span>
                     </div>
+
+                    {inflationRate > 0 && (
+                      <div className="border-border flex items-center justify-between border-b pb-4">
+                        <span className="text-muted-foreground">
+                          Inflation-Adjusted Target
+                        </span>
+                        <span className="text-accent text-xl font-semibold">
+                          {formatCurrency(results.inflationAdjustedTarget)}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="border-border flex items-center justify-between border-b pb-4">
                       <span className="text-muted-foreground">Time Period</span>
