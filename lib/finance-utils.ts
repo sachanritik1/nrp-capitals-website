@@ -735,3 +735,293 @@ export const roundTo = (value: number, decimals: number = 2): number => {
   const multiplier = Math.pow(10, decimals);
   return Math.round(value * multiplier) / multiplier;
 };
+
+// ==================== PASSIVE INCOME / SWP WITH INFLATION ====================
+
+export interface PassiveIncomeParams {
+  currentCorpus: number; // Current funds today
+  growthRate: number; // Expected ROI before retirement (% p.a.)
+  yearsToRetirement: number; // Years until retirement
+  withdrawalReturnRate: number; // Return during withdrawal phase (post-tax, % p.a.)
+  inflationRate: number; // Expected inflation rate (% p.a.)
+  initialMonthlyWithdrawal: number; // Monthly withdrawal needed in today's terms
+  currentAge: number;
+  currentYear: number;
+  maxYearsToSimulate?: number; // Maximum years to simulate (default: 100)
+}
+
+export interface PassiveIncomeResult {
+  futureValueOfCorpus: number; // Corpus value at retirement
+  monthlySWPAtRetirement: number; // Inflation-adjusted monthly SWP
+  annualSWPAtRetirement: number; // Inflation-adjusted annual SWP
+  yearsCorpusWillLast: number; // How long corpus will sustain withdrawals
+  retirementAge: number;
+  depletionAge: number; // Age when corpus depletes
+  retirementYear: number;
+  realReturnRate: number; // Return rate after inflation
+  isSustainable: boolean; // Whether corpus lasts the full simulation period
+}
+
+/**
+ * Calculates passive income sustainability with inflation-adjusted withdrawals
+ * This function combines corpus growth, inflation adjustment, and SWP depletion analysis
+ *
+ * @param params - Passive income parameters
+ * @returns Complete passive income analysis
+ */
+export const calculatePassiveIncome = ({
+  currentCorpus,
+  growthRate,
+  yearsToRetirement,
+  withdrawalReturnRate,
+  inflationRate,
+  initialMonthlyWithdrawal,
+  currentAge,
+  currentYear,
+  maxYearsToSimulate = 100,
+}: PassiveIncomeParams): PassiveIncomeResult => {
+  // Step 1: Calculate future value of current corpus at retirement
+  const futureValueOfCorpus = calculateLumpSum({
+    principal: currentCorpus,
+    annualRate: growthRate,
+    years: yearsToRetirement,
+  }).futureValue;
+
+  // Step 2: Calculate inflation-adjusted monthly withdrawal at retirement
+  const monthlySWPAtRetirement = inflationAdjustedValue(
+    initialMonthlyWithdrawal,
+    inflationRate,
+    yearsToRetirement,
+  );
+
+  const annualSWPAtRetirement = monthlySWPAtRetirement * 12;
+
+  // Step 3: Calculate real return rate
+  const realReturnRate = realRateOfReturn(withdrawalReturnRate, inflationRate);
+
+  // Step 4: Calculate corpus depletion using simulation
+  const retirementAge = currentAge + yearsToRetirement;
+  const retirementYear = currentYear + yearsToRetirement;
+
+  const depletionInfo = calculateSWPDepletionWithInflation({
+    initialCorpus: futureValueOfCorpus,
+    initialAnnualWithdrawal: annualSWPAtRetirement,
+    returnRate: withdrawalReturnRate,
+    inflationRate: inflationRate,
+    maxYears: maxYearsToSimulate,
+  });
+
+  return {
+    futureValueOfCorpus: Math.round(futureValueOfCorpus),
+    monthlySWPAtRetirement: Math.round(monthlySWPAtRetirement),
+    annualSWPAtRetirement: Math.round(annualSWPAtRetirement),
+    yearsCorpusWillLast: depletionInfo.yearsUntilDepletion,
+    retirementAge,
+    depletionAge: retirementAge + depletionInfo.yearsUntilDepletion,
+    retirementYear,
+    realReturnRate: roundTo(realReturnRate, 2),
+    isSustainable: depletionInfo.isSustainable,
+  };
+};
+
+export interface SWPDepletionParams {
+  initialCorpus: number; // Starting corpus amount
+  initialAnnualWithdrawal: number; // Starting annual withdrawal
+  returnRate: number; // Annual return rate (% p.a.)
+  inflationRate: number; // Annual inflation rate (% p.a.)
+  maxYears?: number; // Maximum years to simulate (default: 100)
+}
+
+export interface SWPDepletionResult {
+  yearsUntilDepletion: number; // Years until corpus is depleted
+  finalCorpus: number; // Remaining corpus (0 if depleted)
+  totalWithdrawn: number; // Total amount withdrawn
+  isSustainable: boolean; // Whether corpus lasted the full simulation
+}
+
+/**
+ * Simulates SWP depletion with inflation-adjusted withdrawals
+ * Each year: corpus earns returns, withdrawal increases with inflation
+ *
+ * @param params - SWP depletion parameters
+ * @returns Depletion analysis
+ */
+export const calculateSWPDepletionWithInflation = ({
+  initialCorpus,
+  initialAnnualWithdrawal,
+  returnRate,
+  inflationRate,
+  maxYears = 100,
+}: SWPDepletionParams): SWPDepletionResult => {
+  let remainingCorpus = initialCorpus;
+  let totalWithdrawn = 0;
+  let year = 0;
+
+  // Simulate year by year
+  while (remainingCorpus > 0 && year < maxYears) {
+    // Step 1: Apply returns for the year
+    const interestEarned = remainingCorpus * (returnRate / 100);
+    remainingCorpus += interestEarned;
+
+    // Step 2: Calculate inflation-adjusted withdrawal for this year
+    const annualWithdrawal =
+      initialAnnualWithdrawal * Math.pow(1 + inflationRate / 100, year);
+
+    // Step 3: Withdraw
+    remainingCorpus -= annualWithdrawal;
+    totalWithdrawn += annualWithdrawal;
+
+    year++;
+
+    // Check if depleted
+    if (remainingCorpus <= 0) {
+      remainingCorpus = 0;
+      break;
+    }
+  }
+
+  return {
+    yearsUntilDepletion: year,
+    finalCorpus: Math.round(Math.max(0, remainingCorpus)),
+    totalWithdrawn: Math.round(totalWithdrawn),
+    isSustainable: remainingCorpus > 0 && year >= maxYears,
+  };
+};
+
+export interface SWPJourneyWithInflation {
+  year: number;
+  corpusAtStart: number;
+  interestEarned: number;
+  withdrawal: number;
+  corpusAtEnd: number;
+  totalWithdrawn: number;
+  cumulativeInterest: number;
+}
+
+/**
+ * Generates year-by-year journey of SWP with inflation-adjusted withdrawals
+ * Useful for visualization and detailed analysis
+ *
+ * @param params - SWP depletion parameters
+ * @returns Array of yearly data points
+ */
+export const generateSWPJourneyWithInflation = ({
+  initialCorpus,
+  initialAnnualWithdrawal,
+  returnRate,
+  inflationRate,
+  maxYears = 100,
+}: SWPDepletionParams): SWPJourneyWithInflation[] => {
+  let remainingCorpus = initialCorpus;
+  let totalWithdrawn = 0;
+  let cumulativeInterest = 0;
+  const journey: SWPJourneyWithInflation[] = [];
+
+  // Add initial state
+  journey.push({
+    year: 0,
+    corpusAtStart: initialCorpus,
+    interestEarned: 0,
+    withdrawal: 0,
+    corpusAtEnd: initialCorpus,
+    totalWithdrawn: 0,
+    cumulativeInterest: 0,
+  });
+
+  for (let year = 1; year <= maxYears; year++) {
+    const corpusAtStart = remainingCorpus;
+
+    // Calculate interest
+    const interestEarned = corpusAtStart * (returnRate / 100);
+    cumulativeInterest += interestEarned;
+
+    // Apply interest
+    remainingCorpus += interestEarned;
+
+    // Calculate inflation-adjusted withdrawal
+    const withdrawal =
+      initialAnnualWithdrawal * Math.pow(1 + inflationRate / 100, year - 1);
+
+    // Withdraw
+    remainingCorpus -= withdrawal;
+    totalWithdrawn += withdrawal;
+
+    // Record journey point
+    journey.push({
+      year,
+      corpusAtStart,
+      interestEarned,
+      withdrawal,
+      corpusAtEnd: Math.max(0, remainingCorpus),
+      totalWithdrawn,
+      cumulativeInterest,
+    });
+
+    // Stop if depleted
+    if (remainingCorpus <= 0) {
+      remainingCorpus = 0;
+      break;
+    }
+  }
+
+  return journey;
+};
+
+/**
+ * Calculates the safe withdrawal rate (SWR) for a given corpus and time period
+ * Safe withdrawal rate is the percentage of corpus that can be withdrawn annually
+ * while accounting for inflation and maintaining sustainability
+ *
+ * @param corpus - Initial corpus amount
+ * @param years - Number of years to sustain
+ * @param returnRate - Expected annual return (% p.a.)
+ * @param inflationRate - Expected inflation (% p.a.)
+ * @returns Safe withdrawal rate as percentage and corresponding annual amount
+ */
+export const calculateSafeWithdrawalRate = (
+  corpus: number,
+  years: number,
+  returnRate: number,
+  inflationRate: number,
+): {
+  safeWithdrawalRate: number;
+  annualAmount: number;
+  monthlyAmount: number;
+} => {
+  // Use binary search to find the maximum sustainable withdrawal rate
+  let low = 0;
+  let high = returnRate; // Can't withdraw more than the return rate sustainably
+  let bestRate = 0;
+  const tolerance = 0.01; // 0.01% precision
+
+  while (high - low > tolerance) {
+    const mid = (low + high) / 2;
+    const annualWithdrawal = corpus * (mid / 100);
+
+    const result = calculateSWPDepletionWithInflation({
+      initialCorpus: corpus,
+      initialAnnualWithdrawal: annualWithdrawal,
+      returnRate,
+      inflationRate,
+      maxYears: years,
+    });
+
+    if (result.isSustainable || result.yearsUntilDepletion >= years) {
+      // Can withdraw more
+      bestRate = mid;
+      low = mid;
+    } else {
+      // Withdrawing too much
+      high = mid;
+    }
+  }
+
+  const annualAmount = corpus * (bestRate / 100);
+  const monthlyAmount = annualAmount / 12;
+
+  return {
+    safeWithdrawalRate: roundTo(bestRate, 2),
+    annualAmount: Math.round(annualAmount),
+    monthlyAmount: Math.round(monthlyAmount),
+  };
+};

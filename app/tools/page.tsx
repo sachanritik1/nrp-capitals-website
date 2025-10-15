@@ -4,6 +4,7 @@ import {
   Banknote,
   ArrowRight,
   ArrowUpRight,
+  Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -38,6 +39,13 @@ const Tools = () => {
       description: 'The simplest RD Calculator out there',
       icon: Banknote,
       href: '/tools/retirement-calculator' as const,
+    },
+    {
+      title: 'Passive Income',
+      description:
+        'Plan your retirement income with SWP sustainability analysis',
+      icon: Wallet,
+      href: '/tools/passive-income-calculator' as const,
     },
   ];
 
