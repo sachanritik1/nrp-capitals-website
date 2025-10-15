@@ -1,7 +1,6 @@
 import {
   TrendingUp,
   PiggyBank,
-  Banknote,
   ArrowRight,
   ArrowUpRight,
   Wallet,
@@ -34,12 +33,7 @@ const Tools = () => {
       icon: PiggyBank,
       href: '/tools/goal-calculator' as const,
     },
-    {
-      title: 'Retirement',
-      description: 'The simplest RD Calculator out there',
-      icon: Banknote,
-      href: '/tools/retirement-calculator' as const,
-    },
+
     {
       title: 'Passive Income',
       description:

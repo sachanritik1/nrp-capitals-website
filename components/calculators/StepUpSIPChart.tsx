@@ -15,6 +15,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { generateStepUpSIPJourney } from '@/lib/finance-utils';
+import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
 
 interface StepUpSIPChartProps {
   initialInvestment: number;
@@ -31,6 +32,8 @@ const StepUpSIPChart = ({
   stepUpPercentage,
   stepUpFrequency = 'yearly',
 }: StepUpSIPChartProps) => {
+  const { formatCompactNumber } = useCurrencyFormatter();
+
   const chartData = useMemo(() => {
     const journey = generateStepUpSIPJourney(
       initialInvestment,
@@ -48,11 +51,8 @@ const StepUpSIPChart = ({
     }));
   }, [initialInvestment, annualRate, years, stepUpPercentage, stepUpFrequency]);
 
-  const formatCurrency = (value: number) => {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-    if (value >= 1000) return `₹${(value / 1000).toFixed(0)}K`;
-    return `₹${value.toFixed(0)}`;
+  const formatChartCurrency = (value: number) => {
+    return formatCompactNumber(value);
   };
 
   const chartConfig = {
@@ -112,15 +112,20 @@ const StepUpSIPChart = ({
               label={{ value: 'Years', position: 'insideBottom', offset: -5 }}
               className="text-xs"
             />
-            <YAxis tickFormatter={formatCurrency} className="text-xs" />
+            <YAxis tickFormatter={formatChartCurrency} className="text-xs" />
             <ChartTooltip
+              cursor={{ stroke: '#ccc', strokeWidth: 1 }}
               content={
                 <ChartTooltipContent
-                  labelFormatter={(label) => `Year ${label}`}
-                  formatter={(value) => [
-                    formatCurrency(Number(value)),
-                    undefined,
-                  ]}
+                  labelFormatter={(value) => `Year ${value}`}
+                  formatter={(value, name) => (
+                    <>
+                      <span className="text-foreground font-mono font-medium tabular-nums">
+                        {formatCompactNumber(Number(value))}
+                      </span>
+                      <span className="text-muted-foreground ml-1">{name}</span>
+                    </>
+                  )}
                 />
               }
             />

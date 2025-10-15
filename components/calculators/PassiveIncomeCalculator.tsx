@@ -1,390 +1,578 @@
 'use client';
 
-import { useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
 import { calculatePassiveIncome } from '@/lib/finance-utils';
+import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
 import PassiveIncomeChart from './PassiveIncomeChart';
+import { useForm } from '@tanstack/react-form';
+import { z } from 'zod';
+
+// Helper function to extract error message from validation errors
+const getErrorMessage = (errors: unknown[]): string | null => {
+  if (!errors || errors.length === 0) return null;
+  const error = errors[0];
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object' && 'message' in error) {
+    return (error as { message: string }).message;
+  }
+  return null;
+};
+
+// Zod schema for Passive Income Calculator validation
+const passiveIncomeCalculatorSchema = z.object({
+  inflationRate: z
+    .number()
+    .min(1, 'Minimum inflation rate is 1%')
+    .max(15, 'Maximum inflation rate is 15%'),
+  returnPostTax: z
+    .number()
+    .min(1, 'Minimum return rate is 1%')
+    .max(20, 'Maximum return rate is 20%'),
+  totalFundsToday: z
+    .number()
+    .min(100000, 'Minimum corpus is ₹1,00,000')
+    .max(50000000, 'Maximum corpus is ₹5,00,00,000'),
+  expectedROI: z
+    .number()
+    .min(1, 'Minimum ROI is 1%')
+    .max(20, 'Maximum ROI is 20%'),
+  currentAge: z
+    .number()
+    .min(18, 'Minimum age is 18 years')
+    .max(70, 'Maximum age is 70 years'),
+  currentYear: z
+    .number()
+    .min(2020, 'Minimum year is 2020')
+    .max(2050, 'Maximum year is 2050'),
+  yearsTillRetirement: z
+    .number()
+    .min(1, 'Minimum period is 1 year')
+    .max(50, 'Maximum period is 50 years'),
+  monthlySWPToday: z
+    .number()
+    .min(5000, 'Minimum SWP is ₹5,000')
+    .max(500000, 'Maximum SWP is ₹5,00,000'),
+});
 
 const PassiveIncomeCalculator = () => {
-  const [inflationRate, setInflationRate] = useState(6);
-  const [returnPostTax, setReturnPostTax] = useState(8);
-  const [totalFundsToday, setTotalFundsToday] = useState(10000000);
-  const [expectedROI, setExpectedROI] = useState(10);
-  const [currentAge, setCurrentAge] = useState(35);
-  const [currentYear, setCurrentYear] = useState(2025);
-  const [yearsTillRetirement, setYearsTillRetirement] = useState(25);
-  const [monthlySWPToday, setMonthlySWPToday] = useState(50000);
+  const { formatCurrency, formatNumber, getCurrencySymbol } =
+    useCurrencyFormatter();
 
-  const results = calculatePassiveIncome({
-    currentCorpus: totalFundsToday,
-    growthRate: expectedROI,
-    yearsToRetirement: yearsTillRetirement,
-    withdrawalReturnRate: returnPostTax,
-    inflationRate: inflationRate,
-    initialMonthlyWithdrawal: monthlySWPToday,
-    currentAge: currentAge,
-    currentYear: currentYear,
+  // Initialize form with TanStack Form
+  const form = useForm({
+    defaultValues: {
+      inflationRate: 6,
+      returnPostTax: 8,
+      totalFundsToday: 10000000,
+      expectedROI: 10,
+      currentAge: 35,
+      currentYear: 2025,
+      yearsTillRetirement: 25,
+      monthlySWPToday: 50000,
+    },
   });
 
-  const exportToCSV = () => {
-    const data = [
-      ['Passive Income Calculator Results'],
-      [''],
-      ['Input Parameters'],
-      ['Inflation Rate', `${inflationRate}%`],
-      ['Return (Post Tax)', `${returnPostTax}%`],
-      ['Total Funds (Today)', `₹${totalFundsToday.toLocaleString('en-IN')}`],
-      ['Expected ROI (Future)', `${expectedROI}%`],
-      ['Current Age', `${currentAge} years`],
-      ['Current Year', `${currentYear}`],
-      ['Years Till Retirement', `${yearsTillRetirement} years`],
-      ['Monthly SWP (Today)', `₹${monthlySWPToday.toLocaleString('en-IN')}`],
-      [''],
-      ['Results'],
-      [
-        'Future Value of Funds',
-        `₹${results.futureValueOfCorpus.toLocaleString('en-IN')}`,
-      ],
-      [
-        'Monthly SWP (at Retirement)',
-        `₹${results.monthlySWPAtRetirement.toLocaleString('en-IN')}`,
-      ],
-      ['Retirement Age', `${results.retirementAge} years`],
-      ['Retirement Year', `${results.retirementYear}`],
-      ['Corpus Will Last Till Age', `${results.depletionAge} years`],
-      ['Corpus Duration', `${results.yearsCorpusWillLast} years`],
-      [
-        'Real Return Rate (Post-tax, Post-inflation)',
-        `${results.realReturnRate}%`,
-      ],
-      [''],
-      ['Disclaimer: Illustrative only, not indicative of actual returns'],
-    ];
-
-    const csv = data.map((row) => row.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `nrp-calculator-passive-income-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-  };
-
   return (
-    <div className="calculator bg-card border-border rounded-2xl border p-8">
-      <div className="grid gap-12 md:grid-cols-2">
-        {/* Inputs */}
-        <div className="space-y-6">
-          <div>
-            <Label className="mb-4 block">Inflation Rate (% p.a.)</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <Input
-                type="number"
-                value={inflationRate}
-                onChange={(e) => setInflationRate(Number(e.target.value))}
-                data-field="inflationRate"
-                className="flex-1"
-                step="0.5"
-              />
-              <span className="text-muted-foreground text-sm">%</span>
-            </div>
-            <Slider
-              value={[inflationRate]}
-              onValueChange={([value]) => setInflationRate(value)}
-              min={1}
-              max={15}
-              step={0.5}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>1%</span>
-              <span>15%</span>
-            </div>
-          </div>
+    <form.Subscribe
+      selector={(state) => ({
+        inflationRate: state.values.inflationRate,
+        returnPostTax: state.values.returnPostTax,
+        totalFundsToday: state.values.totalFundsToday,
+        expectedROI: state.values.expectedROI,
+        currentAge: state.values.currentAge,
+        currentYear: state.values.currentYear,
+        yearsTillRetirement: state.values.yearsTillRetirement,
+        monthlySWPToday: state.values.monthlySWPToday,
+      })}
+    >
+      {({
+        inflationRate,
+        returnPostTax,
+        totalFundsToday,
+        expectedROI,
+        currentAge,
+        currentYear,
+        yearsTillRetirement,
+        monthlySWPToday,
+      }) => {
+        const results = calculatePassiveIncome({
+          currentCorpus: totalFundsToday,
+          growthRate: expectedROI,
+          yearsToRetirement: yearsTillRetirement,
+          withdrawalReturnRate: returnPostTax,
+          inflationRate: inflationRate,
+          initialMonthlyWithdrawal: monthlySWPToday,
+          currentAge: currentAge,
+          currentYear: currentYear,
+        });
 
-          <div>
-            <Label className="mb-4 block">Return Post Tax (% p.a.)</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <Input
-                type="number"
-                value={returnPostTax}
-                onChange={(e) => setReturnPostTax(Number(e.target.value))}
-                data-field="returnPostTax"
-                className="flex-1"
-                step="0.5"
-              />
-              <span className="text-muted-foreground text-sm">%</span>
-            </div>
-            <Slider
-              value={[returnPostTax]}
-              onValueChange={([value]) => setReturnPostTax(value)}
-              min={1}
-              max={20}
-              step={0.5}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>1%</span>
-              <span>20%</span>
-            </div>
-          </div>
+        return (
+          <div className="calculator bg-card border-border rounded-2xl border p-8">
+            <div className="grid gap-12 md:grid-cols-2">
+              {/* Inputs */}
+              <div className="space-y-6">
+                <form.Field
+                  name="inflationRate"
+                  validators={{
+                    onChange: passiveIncomeCalculatorSchema.shape.inflationRate,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">
+                        Inflation Rate (% p.a.)
+                      </Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="inflationRate"
+                          className="flex-1"
+                          step="0.5"
+                        />
+                        <span className="text-muted-foreground text-sm">%</span>
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={1}
+                        max={15}
+                        step={0.5}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>1%</span>
+                        <span>15%</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-          <div>
-            <Label className="mb-4 block">Total Funds (Today)</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <span className="text-muted-foreground text-sm">₹</span>
-              <Input
-                type="number"
-                value={totalFundsToday}
-                onChange={(e) => setTotalFundsToday(Number(e.target.value))}
-                data-field="totalFundsToday"
-                className="flex-1"
-              />
-            </div>
-            <Slider
-              value={[totalFundsToday]}
-              onValueChange={([value]) => setTotalFundsToday(value)}
-              min={100000}
-              max={50000000}
-              step={100000}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>₹1L</span>
-              <span>₹5Cr</span>
-            </div>
-          </div>
+                <form.Field
+                  name="returnPostTax"
+                  validators={{
+                    onChange: passiveIncomeCalculatorSchema.shape.returnPostTax,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">
+                        Return Post Tax (% p.a.)
+                      </Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="returnPostTax"
+                          className="flex-1"
+                          step="0.5"
+                        />
+                        <span className="text-muted-foreground text-sm">%</span>
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={1}
+                        max={20}
+                        step={0.5}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>1%</span>
+                        <span>20%</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-          <div>
-            <Label className="mb-4 block">Expected ROI (Future) (% p.a.)</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <Input
-                type="number"
-                value={expectedROI}
-                onChange={(e) => setExpectedROI(Number(e.target.value))}
-                data-field="expectedROI"
-                className="flex-1"
-                step="0.5"
-              />
-              <span className="text-muted-foreground text-sm">%</span>
-            </div>
-            <Slider
-              value={[expectedROI]}
-              onValueChange={([value]) => setExpectedROI(value)}
-              min={1}
-              max={20}
-              step={0.5}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>1%</span>
-              <span>20%</span>
-            </div>
-          </div>
+                <form.Field
+                  name="totalFundsToday"
+                  validators={{
+                    onChange:
+                      passiveIncomeCalculatorSchema.shape.totalFundsToday,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">Total Funds (Today)</Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <span className="text-muted-foreground text-sm">
+                          {getCurrencySymbol()}
+                        </span>
+                        <Input
+                          type="text"
+                          value={formatNumber(field.state.value)}
+                          onChange={(e) => {
+                            const numericValue = e.target.value.replace(
+                              /[^0-9]/g,
+                              '',
+                            );
+                            field.handleChange(Number(numericValue) || 0);
+                          }}
+                          data-field="totalFundsToday"
+                          className="flex-1"
+                        />
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={100000}
+                        max={50000000}
+                        step={100000}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>100K</span>
+                        <span>50M</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-          <div>
-            <Label className="mb-4 block">Current Age</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <Input
-                type="number"
-                value={currentAge}
-                onChange={(e) => setCurrentAge(Number(e.target.value))}
-                data-field="currentAge"
-                className="flex-1"
-              />
-              <span className="text-muted-foreground text-sm">years</span>
-            </div>
-            <Slider
-              value={[currentAge]}
-              onValueChange={([value]) => setCurrentAge(value)}
-              min={18}
-              max={70}
-              step={1}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>18</span>
-              <span>70</span>
-            </div>
-          </div>
+                <form.Field
+                  name="expectedROI"
+                  validators={{
+                    onChange: passiveIncomeCalculatorSchema.shape.expectedROI,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">
+                        Expected ROI (Future) (% p.a.)
+                      </Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="expectedROI"
+                          className="flex-1"
+                          step="0.5"
+                        />
+                        <span className="text-muted-foreground text-sm">%</span>
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={1}
+                        max={20}
+                        step={0.5}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>1%</span>
+                        <span>20%</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-          <div>
-            <Label className="mb-4 block">Current Year</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <Input
-                type="number"
-                value={currentYear}
-                onChange={(e) => setCurrentYear(Number(e.target.value))}
-                data-field="currentYear"
-                className="flex-1"
-              />
-            </div>
-            <Slider
-              value={[currentYear]}
-              onValueChange={([value]) => setCurrentYear(value)}
-              min={2020}
-              max={2050}
-              step={1}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>2020</span>
-              <span>2050</span>
-            </div>
-          </div>
+                <form.Field
+                  name="currentAge"
+                  validators={{
+                    onChange: passiveIncomeCalculatorSchema.shape.currentAge,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">Current Age</Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="currentAge"
+                          className="flex-1"
+                        />
+                        <span className="text-muted-foreground text-sm">
+                          years
+                        </span>
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={18}
+                        max={70}
+                        step={1}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>18</span>
+                        <span>70</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-          <div>
-            <Label className="mb-4 block">Years Till Retirement</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <Input
-                type="number"
-                value={yearsTillRetirement}
-                onChange={(e) => setYearsTillRetirement(Number(e.target.value))}
-                data-field="yearsTillRetirement"
-                className="flex-1"
-              />
-              <span className="text-muted-foreground text-sm">years</span>
-            </div>
-            <Slider
-              value={[yearsTillRetirement]}
-              onValueChange={([value]) => setYearsTillRetirement(value)}
-              min={1}
-              max={50}
-              step={1}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>1</span>
-              <span>50</span>
-            </div>
-          </div>
+                <form.Field
+                  name="currentYear"
+                  validators={{
+                    onChange: passiveIncomeCalculatorSchema.shape.currentYear,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">Current Year</Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="currentYear"
+                          className="flex-1"
+                        />
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={2020}
+                        max={2050}
+                        step={1}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>2020</span>
+                        <span>2050</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-          <div>
-            <Label className="mb-4 block">Monthly SWP (Today)</Label>
-            <div className="mb-4 flex items-center gap-4">
-              <span className="text-muted-foreground text-sm">₹</span>
-              <Input
-                type="number"
-                value={monthlySWPToday}
-                onChange={(e) => setMonthlySWPToday(Number(e.target.value))}
-                data-field="monthlySWPToday"
-                className="flex-1"
-              />
-            </div>
-            <Slider
-              value={[monthlySWPToday]}
-              onValueChange={([value]) => setMonthlySWPToday(value)}
-              min={5000}
-              max={500000}
-              step={5000}
-              className="mt-2"
-            />
-            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-              <span>₹5K</span>
-              <span>₹5L</span>
-            </div>
-          </div>
-        </div>
+                <form.Field
+                  name="yearsTillRetirement"
+                  validators={{
+                    onChange:
+                      passiveIncomeCalculatorSchema.shape.yearsTillRetirement,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">
+                        Years Till Retirement
+                      </Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <Input
+                          type="number"
+                          value={field.state.value}
+                          onChange={(e) =>
+                            field.handleChange(Number(e.target.value))
+                          }
+                          data-field="yearsTillRetirement"
+                          className="flex-1"
+                        />
+                        <span className="text-muted-foreground text-sm">
+                          years
+                        </span>
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={1}
+                        max={50}
+                        step={1}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>1</span>
+                        <span>50</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
 
-        {/* Results */}
-        <div className="space-y-6" data-result>
-          <div className="bg-accent/5 border-accent/20 rounded-xl border p-6">
-            <h3 className="text-primary mb-6 font-serif text-2xl font-semibold">
-              Your Passive Income Plan
-            </h3>
-
-            <div className="space-y-4">
-              <div className="bg-background rounded-lg p-4">
-                <p className="text-muted-foreground mb-2 text-sm">
-                  Future Value of Funds
-                </p>
-                <p className="text-accent text-3xl font-bold">
-                  ₹{results.futureValueOfCorpus.toLocaleString('en-IN')}
-                </p>
+                <form.Field
+                  name="monthlySWPToday"
+                  validators={{
+                    onChange:
+                      passiveIncomeCalculatorSchema.shape.monthlySWPToday,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Label className="mb-4 block">Monthly SWP (Today)</Label>
+                      <div className="mb-4 flex items-center gap-4">
+                        <span className="text-muted-foreground text-sm">
+                          {getCurrencySymbol()}
+                        </span>
+                        <Input
+                          type="text"
+                          value={formatNumber(field.state.value)}
+                          onChange={(e) => {
+                            const numericValue = e.target.value.replace(
+                              /[^0-9]/g,
+                              '',
+                            );
+                            field.handleChange(Number(numericValue) || 0);
+                          }}
+                          data-field="monthlySWPToday"
+                          className="flex-1"
+                        />
+                      </div>
+                      <Slider
+                        value={[field.state.value]}
+                        onValueChange={([value]) => field.handleChange(value)}
+                        min={5000}
+                        max={500000}
+                        step={5000}
+                        className="mt-2"
+                      />
+                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                        <span>5K</span>
+                        <span>500K</span>
+                      </div>
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {getErrorMessage(field.state.meta.errors)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
               </div>
 
-              <div className="bg-background rounded-lg p-4">
-                <p className="text-muted-foreground mb-2 text-sm">
-                  Monthly SWP at Retirement
-                </p>
-                <p className="text-primary text-3xl font-bold">
-                  ₹{results.monthlySWPAtRetirement.toLocaleString('en-IN')}
-                </p>
-              </div>
+              {/* Results */}
+              <div className="space-y-6" data-result>
+                <div className="bg-accent/5 border-accent/20 rounded-xl border p-6">
+                  <h3 className="text-primary mb-6 font-serif text-2xl font-semibold">
+                    Your Passive Income Plan
+                  </h3>
 
-              <div className="border-border flex items-center justify-between border-b pb-3">
-                <span className="text-muted-foreground text-sm">
-                  Corpus Will Last Till Age
-                </span>
-                <span className="text-primary font-semibold">
-                  {results.depletionAge} years
-                </span>
-              </div>
+                  <div className="space-y-4">
+                    <div className="bg-background rounded-lg p-4">
+                      <p className="text-muted-foreground mb-2 text-sm">
+                        Future Value of Funds
+                      </p>
+                      <p className="text-accent text-3xl font-bold">
+                        {formatCurrency(results.futureValueOfCorpus)}
+                      </p>
+                    </div>
 
-              <div className="border-border flex items-center justify-between border-b pb-3">
-                <span className="text-muted-foreground text-sm">
-                  Corpus Duration
-                </span>
-                <span className="text-primary font-semibold">
-                  {results.yearsCorpusWillLast} years
-                </span>
-              </div>
+                    <div className="bg-background rounded-lg p-4">
+                      <p className="text-muted-foreground mb-2 text-sm">
+                        Monthly SWP at Retirement
+                      </p>
+                      <p className="text-primary text-3xl font-bold">
+                        {formatCurrency(results.monthlySWPAtRetirement)}
+                      </p>
+                    </div>
 
-              <div className="border-border flex items-center justify-between border-b pb-3">
-                <span className="text-muted-foreground text-sm">
-                  Retirement Age
-                </span>
-                <span className="text-primary font-semibold">
-                  {results.retirementAge} years
-                </span>
-              </div>
+                    <div className="border-border flex items-center justify-between border-b pb-3">
+                      <span className="text-muted-foreground text-sm">
+                        Corpus Will Last Till Age
+                      </span>
+                      <span className="text-primary font-semibold">
+                        {results.depletionAge} years
+                      </span>
+                    </div>
 
-              <div className="border-border flex items-center justify-between border-b pb-3">
-                <span className="text-muted-foreground text-sm">
-                  Retirement Year
-                </span>
-                <span className="text-primary font-semibold">
-                  {results.retirementYear}
-                </span>
-              </div>
+                    <div className="border-border flex items-center justify-between border-b pb-3">
+                      <span className="text-muted-foreground text-sm">
+                        Corpus Duration
+                      </span>
+                      <span className="text-primary font-semibold">
+                        {results.yearsCorpusWillLast} years
+                      </span>
+                    </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-sm">
-                  Real Return Rate
-                </span>
-                <span className="text-primary font-semibold">
-                  {results.realReturnRate}%
-                </span>
+                    <div className="border-border flex items-center justify-between border-b pb-3">
+                      <span className="text-muted-foreground text-sm">
+                        Retirement Age
+                      </span>
+                      <span className="text-primary font-semibold">
+                        {results.retirementAge} years
+                      </span>
+                    </div>
+
+                    <div className="border-border flex items-center justify-between border-b pb-3">
+                      <span className="text-muted-foreground text-sm">
+                        Retirement Year
+                      </span>
+                      <span className="text-primary font-semibold">
+                        {results.retirementYear}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground text-sm">
+                        Real Return Rate
+                      </span>
+                      <span className="text-primary font-semibold">
+                        {results.realReturnRate}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="disclaimer text-center">
+                  Illustrative only — not indicative of actual returns. Actual
+                  retirement needs may vary. Consult a financial professional
+                  for personalized planning.
+                </div>
               </div>
             </div>
+
+            {/* Passive Income Chart */}
+            <PassiveIncomeChart
+              futureCorpus={results.futureValueOfCorpus}
+              annualSWP={results.annualSWPAtRetirement}
+              returnRate={returnPostTax}
+              inflationRate={inflationRate}
+              retirementAge={results.retirementAge}
+              maxYears={Math.min(results.yearsCorpusWillLast + 5, 50)}
+            />
           </div>
-
-          <Button onClick={exportToCSV} className="w-full" variant="outline">
-            <Download className="mr-2 h-4 w-4" /> Export Results to CSV
-          </Button>
-
-          <div className="disclaimer text-center">
-            Illustrative only — not indicative of actual returns. Actual
-            retirement needs may vary. Consult a financial professional for
-            personalized planning.
-          </div>
-        </div>
-      </div>
-
-      {/* Passive Income Chart */}
-      <PassiveIncomeChart
-        futureCorpus={results.futureValueOfCorpus}
-        annualSWP={results.annualSWPAtRetirement}
-        returnRate={returnPostTax}
-        inflationRate={inflationRate}
-        retirementAge={results.retirementAge}
-        maxYears={Math.min(results.yearsCorpusWillLast + 5, 50)}
-      />
-    </div>
+        );
+      }}
+    </form.Subscribe>
   );
 };
 

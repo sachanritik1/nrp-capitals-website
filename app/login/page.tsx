@@ -1,8 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { useForm } from '@tanstack/react-form';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,49 +14,55 @@ const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
-type LoginFormData = z.infer<typeof loginSchema>;
+const getErrorMessage = (errors: unknown[]): string | null => {
+  if (errors.length === 0) return null;
+  const error = errors[0];
+  if (typeof error === 'string') return error;
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return String(error.message);
+  }
+  return 'Invalid value';
+};
 
 const Login = () => {
   const [showOTP, setShowOTP] = useState(false);
   const [otp, setOtp] = useState('');
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-  });
+  const form = useForm({
+    defaultValues: {
+      identifier: '',
+      password: '',
+    },
+    onSubmit: async ({ value }) => {
+      try {
+        const response = await fetch('https://api.nrp.example/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(value),
+        });
 
-  const onSubmit = async (data: LoginFormData) => {
-    try {
-      const response = await fetch('https://api.nrp.example/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        // If 2FA is enabled
-        if (result.requires2FA) {
-          setShowOTP(true);
-          toast.info(
-            'Enter the 6-digit OTP sent to your mobile. Expires in 10 minutes.',
-          );
+        if (response.ok) {
+          const result = await response.json();
+          // If 2FA is enabled
+          if (result.requires2FA) {
+            setShowOTP(true);
+            toast.info(
+              'Enter the 6-digit OTP sent to your mobile. Expires in 10 minutes.',
+            );
+          } else {
+            // Redirect to client portal
+            window.location.href = `https://client-portal.example.com/dashboard?token=${result.token}`;
+          }
         } else {
-          // Redirect to client portal
-          window.location.href = `https://client-portal.example.com/dashboard?token=${result.token}`;
+          toast.error(
+            'Invalid credentials. If you\'ve forgotten your password, click "Forgot Password".',
+          );
         }
-      } else {
-        toast.error(
-          'Invalid credentials. If you\'ve forgotten your password, click "Forgot Password".',
-        );
+      } catch {
+        toast.error('Something went wrong. Please try again later.');
       }
-    } catch {
-      toast.error('Something went wrong. Please try again later.');
-    }
-  };
+    },
+  });
 
   const handleOTPSubmit = async () => {
     if (otp.length !== 6) {
@@ -118,37 +123,78 @@ const Login = () => {
           <TabsContent value="client">
             <div className="bg-card border-border rounded-2xl border p-8">
               {!showOTP ? (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                  <div>
-                    <Label htmlFor="identifier">Email or Mobile Number</Label>
-                    <Input
-                      id="identifier"
-                      {...register('identifier')}
-                      placeholder="email@example.com or 9876543210"
-                      className={errors.identifier ? 'border-destructive' : ''}
-                    />
-                    {errors.identifier && (
-                      <p className="text-destructive mt-1 text-sm">
-                        {errors.identifier.message}
-                      </p>
-                    )}
-                  </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    form.handleSubmit();
+                  }}
+                  className="space-y-6"
+                >
+                  <form.Field
+                    name="identifier"
+                    validators={{
+                      onChange: loginSchema.shape.identifier,
+                    }}
+                  >
+                    {(field) => {
+                      const errorMessage = getErrorMessage(
+                        field.state.meta.errors,
+                      );
+                      return (
+                        <div>
+                          <Label htmlFor="identifier">
+                            Email or Mobile Number
+                          </Label>
+                          <Input
+                            id="identifier"
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            placeholder="email@example.com or 9876543210"
+                            className={errorMessage ? 'border-destructive' : ''}
+                          />
+                          {errorMessage && (
+                            <p className="text-destructive mt-1 text-sm">
+                              {errorMessage}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    }}
+                  </form.Field>
 
-                  <div>
-                    <Label htmlFor="password">Password</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      {...register('password')}
-                      placeholder="Enter your password"
-                      className={errors.password ? 'border-destructive' : ''}
-                    />
-                    {errors.password && (
-                      <p className="text-destructive mt-1 text-sm">
-                        {errors.password.message}
-                      </p>
-                    )}
-                  </div>
+                  <form.Field
+                    name="password"
+                    validators={{
+                      onChange: loginSchema.shape.password,
+                    }}
+                  >
+                    {(field) => {
+                      const errorMessage = getErrorMessage(
+                        field.state.meta.errors,
+                      );
+                      return (
+                        <div>
+                          <Label htmlFor="password">Password</Label>
+                          <Input
+                            id="password"
+                            type="password"
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            placeholder="Enter your password"
+                            className={errorMessage ? 'border-destructive' : ''}
+                          />
+                          {errorMessage && (
+                            <p className="text-destructive mt-1 text-sm">
+                              {errorMessage}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    }}
+                  </form.Field>
 
                   <div className="flex justify-end">
                     <button
