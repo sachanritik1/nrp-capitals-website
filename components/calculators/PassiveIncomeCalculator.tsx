@@ -20,57 +20,68 @@ const getErrorMessage = (errors: unknown[]): string | null => {
   return null;
 };
 
-// Zod schema for Passive Income Calculator validation
-const passiveIncomeCalculatorSchema = z.object({
-  inflationRate: z
-    .number()
-    .min(1, 'Minimum inflation rate is 1%')
-    .max(15, 'Maximum inflation rate is 15%'),
-  returnPostTax: z
-    .number()
-    .min(1, 'Minimum return rate is 1%')
-    .max(20, 'Maximum return rate is 20%'),
-  totalFundsToday: z
-    .number()
-    .min(100000, 'Minimum corpus is ₹1,00,000')
-    .max(50000000, 'Maximum corpus is ₹5,00,00,000'),
-  expectedROI: z
-    .number()
-    .min(1, 'Minimum ROI is 1%')
-    .max(20, 'Maximum ROI is 20%'),
-  currentAge: z
-    .number()
-    .min(18, 'Minimum age is 18 years')
-    .max(70, 'Maximum age is 70 years'),
-  currentYear: z
-    .number()
-    .min(2020, 'Minimum year is 2020')
-    .max(2050, 'Maximum year is 2050'),
-  yearsTillRetirement: z
-    .number()
-    .min(1, 'Minimum period is 1 year')
-    .max(50, 'Maximum period is 50 years'),
-  monthlySWPToday: z
-    .number()
-    .min(5000, 'Minimum SWP is ₹5,000')
-    .max(500000, 'Maximum SWP is ₹5,00,000'),
-});
-
 const PassiveIncomeCalculator = () => {
-  const { formatCurrency, formatNumber, getCurrencySymbol } =
-    useCurrencyFormatter();
+  const {
+    formatCurrency,
+    formatNumber,
+    getCurrencySymbol,
+    adjustValue,
+    formatSliderLabel,
+  } = useCurrencyFormatter();
+
+  // Currency-aware validation schema
+  const passiveIncomeCalculatorSchema = z.object({
+    inflationRate: z
+      .number()
+      .min(1, 'Minimum inflation rate is 1%')
+      .max(15, 'Maximum inflation rate is 15%'),
+    returnPostTax: z
+      .number()
+      .min(1, 'Minimum return rate is 1%')
+      .max(20, 'Maximum return rate is 20%'),
+    totalFundsToday: z
+      .number()
+      .min(
+        adjustValue(100000),
+        `Minimum corpus is ${formatSliderLabel(100000)}`,
+      )
+      .max(
+        adjustValue(50000000),
+        `Maximum corpus is ${formatSliderLabel(50000000)}`,
+      ),
+    expectedROI: z
+      .number()
+      .min(1, 'Minimum ROI is 1%')
+      .max(20, 'Maximum ROI is 20%'),
+    currentAge: z
+      .number()
+      .min(18, 'Minimum age is 18 years')
+      .max(70, 'Maximum age is 70 years'),
+    currentYear: z
+      .number()
+      .min(2020, 'Minimum year is 2020')
+      .max(2050, 'Maximum year is 2050'),
+    yearsTillRetirement: z
+      .number()
+      .min(1, 'Minimum period is 1 year')
+      .max(50, 'Maximum period is 50 years'),
+    monthlySWPToday: z
+      .number()
+      .min(adjustValue(5000), `Minimum SWP is ${formatSliderLabel(5000)}`)
+      .max(adjustValue(500000), `Maximum SWP is ${formatSliderLabel(500000)}`),
+  });
 
   // Initialize form with TanStack Form
   const form = useForm({
     defaultValues: {
       inflationRate: 6,
       returnPostTax: 8,
-      totalFundsToday: 10000000,
+      totalFundsToday: adjustValue(10000000),
       expectedROI: 10,
       currentAge: 35,
       currentYear: 2025,
       yearsTillRetirement: 25,
-      monthlySWPToday: 50000,
+      monthlySWPToday: adjustValue(50000),
     },
   });
 
@@ -234,14 +245,14 @@ const PassiveIncomeCalculator = () => {
                       <Slider
                         value={[field.state.value]}
                         onValueChange={([value]) => field.handleChange(value)}
-                        min={100000}
-                        max={50000000}
-                        step={100000}
+                        min={adjustValue(100000)}
+                        max={adjustValue(50000000)}
+                        step={adjustValue(100000)}
                         className="mt-2"
                       />
                       <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                        <span>100K</span>
-                        <span>50M</span>
+                        <span>{formatSliderLabel(100000)}</span>
+                        <span>{formatSliderLabel(50000000)}</span>
                       </div>
                       {field.state.meta.errors.length > 0 && (
                         <p className="mt-2 text-sm text-red-500">
@@ -460,14 +471,14 @@ const PassiveIncomeCalculator = () => {
                       <Slider
                         value={[field.state.value]}
                         onValueChange={([value]) => field.handleChange(value)}
-                        min={5000}
-                        max={500000}
-                        step={5000}
+                        min={adjustValue(5000)}
+                        max={adjustValue(500000)}
+                        step={adjustValue(5000)}
                         className="mt-2"
                       />
                       <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                        <span>5K</span>
-                        <span>500K</span>
+                        <span>{formatSliderLabel(5000)}</span>
+                        <span>{formatSliderLabel(500000)}</span>
                       </div>
                       {field.state.meta.errors.length > 0 && (
                         <p className="mt-2 text-sm text-red-500">

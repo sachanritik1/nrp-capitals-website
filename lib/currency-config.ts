@@ -14,6 +14,9 @@ export interface CurrencyConfig {
   symbol: string;
   name: string;
   decimalPlaces: number;
+  // Multiplier for adjusting slider ranges (relative to INR = 1)
+  // USD/EUR/GBP are roughly 80-100x INR, so use ~0.012 (1/83)
+  valueMultiplier: number;
 }
 
 // Predefined currency configurations
@@ -24,6 +27,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: '₹',
     name: 'Indian Rupee',
     decimalPlaces: 0,
+    valueMultiplier: 1, // Baseline
   },
   USD: {
     code: 'USD',
@@ -31,6 +35,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: '$',
     name: 'US Dollar',
     decimalPlaces: 2,
+    valueMultiplier: 0.012, // ~1/83 (1 USD ≈ 83 INR)
   },
   EUR: {
     code: 'EUR',
@@ -38,6 +43,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: '€',
     name: 'Euro',
     decimalPlaces: 2,
+    valueMultiplier: 0.011, // ~1/90 (1 EUR ≈ 90 INR)
   },
   GBP: {
     code: 'GBP',
@@ -45,6 +51,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: '£',
     name: 'British Pound',
     decimalPlaces: 2,
+    valueMultiplier: 0.0095, // ~1/105 (1 GBP ≈ 105 INR)
   },
   AUD: {
     code: 'AUD',
@@ -52,6 +59,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: 'A$',
     name: 'Australian Dollar',
     decimalPlaces: 2,
+    valueMultiplier: 0.018, // ~1/55 (1 AUD ≈ 55 INR)
   },
   CAD: {
     code: 'CAD',
@@ -59,6 +67,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: 'C$',
     name: 'Canadian Dollar',
     decimalPlaces: 2,
+    valueMultiplier: 0.016, // ~1/62 (1 CAD ≈ 62 INR)
   },
   SGD: {
     code: 'SGD',
@@ -66,6 +75,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: 'S$',
     name: 'Singapore Dollar',
     decimalPlaces: 2,
+    valueMultiplier: 0.016, // ~1/62 (1 SGD ≈ 62 INR)
   },
   AED: {
     code: 'AED',
@@ -73,6 +83,7 @@ export const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
     symbol: 'د.إ',
     name: 'UAE Dirham',
     decimalPlaces: 2,
+    valueMultiplier: 0.044, // ~1/23 (1 AED ≈ 23 INR)
   },
 };
 

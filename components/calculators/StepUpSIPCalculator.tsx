@@ -32,45 +32,56 @@ const getErrorMessage = (errors: unknown[]): string | null => {
   return null;
 };
 
-// Zod schema for Step-Up SIP Calculator validation
-const stepUpSIPCalculatorSchema = z.object({
-  initialInvestment: z
-    .number()
-    .min(500, 'Minimum investment is ₹500')
-    .max(100000, 'Maximum investment is ₹1,00,000'),
-  expectedReturn: z
-    .number()
-    .min(1, 'Minimum return rate is 1%')
-    .max(30, 'Maximum return rate is 30%'),
-  timePeriod: z
-    .number()
-    .min(1, 'Minimum time period is 1 year')
-    .max(40, 'Maximum time period is 40 years'),
-  stepUpType: z.enum(['percentage', 'value']),
-  stepUpPercentage: z
-    .number()
-    .min(1, 'Minimum step-up is 1%')
-    .max(30, 'Maximum step-up is 30%'),
-  stepUpValue: z
-    .number()
-    .min(100, 'Minimum step-up is ₹100')
-    .max(50000, 'Maximum step-up is ₹50,000'),
-  stepUpFrequency: z.enum(['monthly', 'yearly']),
-});
-
 const StepUpSIPCalculator = () => {
-  const { formatCurrency, formatNumber, getCurrencySymbol } =
-    useCurrencyFormatter();
+  const {
+    formatCurrency,
+    formatNumber,
+    getCurrencySymbol,
+    adjustValue,
+    formatSliderLabel,
+  } = useCurrencyFormatter();
+
+  // Currency-aware validation schema
+  const stepUpSIPCalculatorSchema = z.object({
+    initialInvestment: z
+      .number()
+      .min(adjustValue(500), `Minimum investment is ${formatSliderLabel(500)}`)
+      .max(
+        adjustValue(100000),
+        `Maximum investment is ${formatSliderLabel(100000)}`,
+      ),
+    expectedReturn: z
+      .number()
+      .min(1, 'Minimum return rate is 1%')
+      .max(30, 'Maximum return rate is 30%'),
+    timePeriod: z
+      .number()
+      .min(1, 'Minimum time period is 1 year')
+      .max(40, 'Maximum time period is 40 years'),
+    stepUpType: z.enum(['percentage', 'value']),
+    stepUpPercentage: z
+      .number()
+      .min(1, 'Minimum step-up is 1%')
+      .max(30, 'Maximum step-up is 30%'),
+    stepUpValue: z
+      .number()
+      .min(adjustValue(100), `Minimum step-up is ${formatSliderLabel(100)}`)
+      .max(
+        adjustValue(50000),
+        `Maximum step-up is ${formatSliderLabel(50000)}`,
+      ),
+    stepUpFrequency: z.enum(['monthly', 'yearly']),
+  });
 
   // Initialize form with TanStack Form
   const form = useForm({
     defaultValues: {
-      initialInvestment: 5000,
+      initialInvestment: adjustValue(5000),
       expectedReturn: 12,
       timePeriod: 10,
       stepUpType: 'percentage' as 'percentage' | 'value',
       stepUpPercentage: 10,
-      stepUpValue: 500,
+      stepUpValue: adjustValue(500),
       stepUpFrequency: 'yearly' as StepUpFrequency,
     },
   });
@@ -151,14 +162,14 @@ const StepUpSIPCalculator = () => {
                       <Slider
                         value={[field.state.value]}
                         onValueChange={([value]) => field.handleChange(value)}
-                        min={500}
-                        max={100000}
-                        step={500}
+                        min={adjustValue(500)}
+                        max={adjustValue(100000)}
+                        step={adjustValue(500)}
                         className="mt-2"
                       />
                       <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                        <span>500</span>
-                        <span>100K</span>
+                        <span>{formatSliderLabel(500)}</span>
+                        <span>{formatSliderLabel(100000)}</span>
                       </div>
                       {field.state.meta.errors.length > 0 && (
                         <p className="mt-2 text-sm text-red-500">
@@ -316,14 +327,14 @@ const StepUpSIPCalculator = () => {
                         <Slider
                           value={[field.state.value]}
                           onValueChange={([value]) => field.handleChange(value)}
-                          min={100}
-                          max={50000}
-                          step={100}
+                          min={adjustValue(100)}
+                          max={adjustValue(50000)}
+                          step={adjustValue(100)}
                           className="mt-2"
                         />
                         <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                          <span>100</span>
-                          <span>50K</span>
+                          <span>{formatSliderLabel(100)}</span>
+                          <span>{formatSliderLabel(50000)}</span>
                         </div>
                         {field.state.meta.errors.length > 0 && (
                           <p className="mt-2 text-sm text-red-500">

@@ -20,35 +20,46 @@ const getErrorMessage = (errors: unknown[]): string | null => {
   return null;
 };
 
-// Zod schema for Goal Calculator validation
-const goalCalculatorSchema = z.object({
-  targetAmount: z
-    .number()
-    .min(100000, 'Minimum target is ₹1,00,000')
-    .max(50000000, 'Maximum target is ₹5,00,00,000'),
-  timePeriod: z
-    .number()
-    .min(1, 'Minimum time period is 1 year')
-    .max(40, 'Maximum time period is 40 years'),
-  expectedReturn: z
-    .number()
-    .min(1, 'Minimum return rate is 1%')
-    .max(30, 'Maximum return rate is 30%'),
-  currentSavings: z.number().min(0, 'Current savings cannot be negative'),
-  inflationRate: z
-    .number()
-    .min(0, 'Minimum inflation rate is 0%')
-    .max(20, 'Maximum inflation rate is 20%'),
-});
-
 const GoalCalculator = () => {
-  const { formatCurrency, formatNumber, getCurrencySymbol } =
-    useCurrencyFormatter();
+  const {
+    formatCurrency,
+    formatNumber,
+    getCurrencySymbol,
+    adjustValue,
+    formatSliderLabel,
+  } = useCurrencyFormatter();
+
+  // Currency-aware validation schema
+  const goalCalculatorSchema = z.object({
+    targetAmount: z
+      .number()
+      .min(
+        adjustValue(100000),
+        `Minimum target is ${formatSliderLabel(100000)}`,
+      )
+      .max(
+        adjustValue(50000000),
+        `Maximum target is ${formatSliderLabel(50000000)}`,
+      ),
+    timePeriod: z
+      .number()
+      .min(1, 'Minimum time period is 1 year')
+      .max(40, 'Maximum time period is 40 years'),
+    expectedReturn: z
+      .number()
+      .min(1, 'Minimum return rate is 1%')
+      .max(30, 'Maximum return rate is 30%'),
+    currentSavings: z.number().min(0, 'Current savings cannot be negative'),
+    inflationRate: z
+      .number()
+      .min(0, 'Minimum inflation rate is 0%')
+      .max(20, 'Maximum inflation rate is 20%'),
+  });
 
   // Initialize form with TanStack Form
   const form = useForm({
     defaultValues: {
-      targetAmount: 1000000,
+      targetAmount: adjustValue(1000000),
       timePeriod: 10,
       expectedReturn: 12,
       currentSavings: 0,
@@ -145,14 +156,14 @@ const GoalCalculator = () => {
                       <Slider
                         value={[field.state.value]}
                         onValueChange={([value]) => field.handleChange(value)}
-                        min={100000}
-                        max={50000000}
-                        step={100000}
+                        min={adjustValue(100000)}
+                        max={adjustValue(50000000)}
+                        step={adjustValue(100000)}
                         className="mt-2"
                       />
                       <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                        <span>100K</span>
-                        <span>50M</span>
+                        <span>{formatSliderLabel(100000)}</span>
+                        <span>{formatSliderLabel(50000000)}</span>
                       </div>
                       {field.state.meta.errors.length > 0 && (
                         <p className="mt-2 text-sm text-red-500">
