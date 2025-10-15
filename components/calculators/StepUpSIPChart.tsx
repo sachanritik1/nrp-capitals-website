@@ -14,14 +14,18 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { generateStepUpSIPJourney } from '@/lib/finance-utils';
+import {
+  generateStepUpSIPJourney,
+  generateStepUpSIPJourneyByAmount,
+} from '@/lib/finance-utils';
 import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
 
 interface StepUpSIPChartProps {
   initialInvestment: number;
   annualRate: number;
   years: number;
-  stepUpPercentage: number;
+  stepUpPercentage?: number;
+  stepUpAmount?: number;
   stepUpFrequency?: 'monthly' | 'yearly';
 }
 
@@ -30,18 +34,29 @@ const StepUpSIPChart = ({
   annualRate,
   years,
   stepUpPercentage,
+  stepUpAmount,
   stepUpFrequency = 'yearly',
 }: StepUpSIPChartProps) => {
   const { formatCompactNumber } = useCurrencyFormatter();
 
   const chartData = useMemo(() => {
-    const journey = generateStepUpSIPJourney(
-      initialInvestment,
-      annualRate,
-      years,
-      stepUpPercentage,
-      stepUpFrequency,
-    );
+    // Use the appropriate journey function based on whether percentage or amount is provided
+    const journey =
+      stepUpPercentage !== undefined
+        ? generateStepUpSIPJourney(
+            initialInvestment,
+            annualRate,
+            years,
+            stepUpPercentage,
+            stepUpFrequency,
+          )
+        : generateStepUpSIPJourneyByAmount(
+            initialInvestment,
+            annualRate,
+            years,
+            stepUpAmount || 0,
+            stepUpFrequency,
+          );
 
     return journey.map((point) => ({
       period: point.year,
@@ -49,7 +64,14 @@ const StepUpSIPChart = ({
       invested: point.totalInvested,
       value: point.futureValue,
     }));
-  }, [initialInvestment, annualRate, years, stepUpPercentage, stepUpFrequency]);
+  }, [
+    initialInvestment,
+    annualRate,
+    years,
+    stepUpPercentage,
+    stepUpAmount,
+    stepUpFrequency,
+  ]);
 
   const formatChartCurrency = (value: number) => {
     return formatCompactNumber(value);

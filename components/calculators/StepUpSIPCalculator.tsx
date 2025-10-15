@@ -10,7 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { calculateStepUpSIP } from '@/lib/finance-utils';
+import {
+  calculateStepUpSIP,
+  calculateStepUpSIPByAmount,
+} from '@/lib/finance-utils';
 import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
 import StepUpSIPChart from './StepUpSIPChart';
 import { useForm } from '@tanstack/react-form';
@@ -43,10 +46,15 @@ const stepUpSIPCalculatorSchema = z.object({
     .number()
     .min(1, 'Minimum time period is 1 year')
     .max(40, 'Maximum time period is 40 years'),
+  stepUpType: z.enum(['percentage', 'value']),
   stepUpPercentage: z
     .number()
     .min(1, 'Minimum step-up is 1%')
     .max(30, 'Maximum step-up is 30%'),
+  stepUpValue: z
+    .number()
+    .min(100, 'Minimum step-up is ₹100')
+    .max(50000, 'Maximum step-up is ₹50,000'),
   stepUpFrequency: z.enum(['monthly', 'yearly']),
 });
 
@@ -60,7 +68,9 @@ const StepUpSIPCalculator = () => {
       initialInvestment: 5000,
       expectedReturn: 12,
       timePeriod: 10,
+      stepUpType: 'percentage' as 'percentage' | 'value',
       stepUpPercentage: 10,
+      stepUpValue: 500,
       stepUpFrequency: 'yearly' as StepUpFrequency,
     },
   });
@@ -71,7 +81,9 @@ const StepUpSIPCalculator = () => {
         initialInvestment: state.values.initialInvestment,
         expectedReturn: state.values.expectedReturn,
         timePeriod: state.values.timePeriod,
+        stepUpType: state.values.stepUpType,
         stepUpPercentage: state.values.stepUpPercentage,
+        stepUpValue: state.values.stepUpValue,
         stepUpFrequency: state.values.stepUpFrequency,
       })}
     >
@@ -79,16 +91,28 @@ const StepUpSIPCalculator = () => {
         initialInvestment,
         expectedReturn,
         timePeriod,
+        stepUpType,
         stepUpPercentage,
+        stepUpValue,
         stepUpFrequency,
       }) => {
-        const results = calculateStepUpSIP(
-          initialInvestment,
-          expectedReturn,
-          timePeriod,
-          stepUpPercentage,
-          stepUpFrequency,
-        );
+        // Calculate using the appropriate function based on step-up type
+        const results =
+          stepUpType === 'percentage'
+            ? calculateStepUpSIP(
+                initialInvestment,
+                expectedReturn,
+                timePeriod,
+                stepUpPercentage,
+                stepUpFrequency,
+              )
+            : calculateStepUpSIPByAmount(
+                initialInvestment,
+                expectedReturn,
+                timePeriod,
+                stepUpValue,
+                stepUpFrequency,
+              );
 
         return (
           <div className="calculator bg-card border-border rounded-2xl border p-8">
@@ -177,42 +201,28 @@ const StepUpSIPCalculator = () => {
                   )}
                 </form.Field>
 
-                <form.Field
-                  name="stepUpPercentage"
-                  validators={{
-                    onChange: stepUpSIPCalculatorSchema.shape.stepUpPercentage,
-                  }}
-                >
+                <form.Field name="stepUpType">
                   {(field) => (
                     <div>
-                      <Label className="mb-4 block">
-                        Step-Up Percentage (
-                        {stepUpFrequency === 'monthly' ? 'Monthly' : 'Yearly'})
-                      </Label>
-                      <div className="mb-4 flex items-center gap-4">
-                        <Input
-                          type="number"
-                          value={field.state.value}
-                          onChange={(e) =>
-                            field.handleChange(Number(e.target.value))
-                          }
-                          data-field="stepUpPercentage"
-                          className="flex-1"
-                        />
-                        <span className="text-muted-foreground text-sm">%</span>
-                      </div>
-                      <Slider
-                        value={[field.state.value]}
-                        onValueChange={([value]) => field.handleChange(value)}
-                        min={1}
-                        max={30}
-                        step={1}
-                        className="mt-2"
-                      />
-                      <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                        <span>1%</span>
-                        <span>30%</span>
-                      </div>
+                      <Label className="mb-4 block">Step-Up Type</Label>
+                      <Select
+                        value={field.state.value}
+                        onValueChange={(value) =>
+                          field.handleChange(value as 'percentage' | 'value')
+                        }
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="percentage">
+                            Percentage (%)
+                          </SelectItem>
+                          <SelectItem value="value">
+                            Fixed Amount ({getCurrencySymbol()})
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
                       {field.state.meta.errors.length > 0 && (
                         <p className="mt-2 text-sm text-red-500">
                           {getErrorMessage(field.state.meta.errors)}
@@ -221,6 +231,109 @@ const StepUpSIPCalculator = () => {
                     </div>
                   )}
                 </form.Field>
+
+                {stepUpType === 'percentage' ? (
+                  <form.Field
+                    name="stepUpPercentage"
+                    validators={{
+                      onChange:
+                        stepUpSIPCalculatorSchema.shape.stepUpPercentage,
+                    }}
+                  >
+                    {(field) => (
+                      <div>
+                        <Label className="mb-4 block">
+                          Step-Up Percentage (
+                          {stepUpFrequency === 'monthly' ? 'Monthly' : 'Yearly'}
+                          )
+                        </Label>
+                        <div className="mb-4 flex items-center gap-4">
+                          <Input
+                            type="number"
+                            value={field.state.value}
+                            onChange={(e) =>
+                              field.handleChange(Number(e.target.value))
+                            }
+                            data-field="stepUpPercentage"
+                            className="flex-1"
+                          />
+                          <span className="text-muted-foreground text-sm">
+                            %
+                          </span>
+                        </div>
+                        <Slider
+                          value={[field.state.value]}
+                          onValueChange={([value]) => field.handleChange(value)}
+                          min={1}
+                          max={30}
+                          step={1}
+                          className="mt-2"
+                        />
+                        <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                          <span>1%</span>
+                          <span>30%</span>
+                        </div>
+                        {field.state.meta.errors.length > 0 && (
+                          <p className="mt-2 text-sm text-red-500">
+                            {getErrorMessage(field.state.meta.errors)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                ) : (
+                  <form.Field
+                    name="stepUpValue"
+                    validators={{
+                      onChange: stepUpSIPCalculatorSchema.shape.stepUpValue,
+                    }}
+                  >
+                    {(field) => (
+                      <div>
+                        <Label className="mb-4 block">
+                          Step-Up Amount (
+                          {stepUpFrequency === 'monthly' ? 'Monthly' : 'Yearly'}
+                          )
+                        </Label>
+                        <div className="mb-4 flex items-center gap-4">
+                          <span className="text-muted-foreground text-sm">
+                            {getCurrencySymbol()}
+                          </span>
+                          <Input
+                            type="text"
+                            value={formatNumber(field.state.value)}
+                            onChange={(e) => {
+                              const numericValue = e.target.value.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
+                              field.handleChange(Number(numericValue) || 0);
+                            }}
+                            data-field="stepUpValue"
+                            className="flex-1"
+                          />
+                        </div>
+                        <Slider
+                          value={[field.state.value]}
+                          onValueChange={([value]) => field.handleChange(value)}
+                          min={100}
+                          max={50000}
+                          step={100}
+                          className="mt-2"
+                        />
+                        <div className="text-muted-foreground mt-2 flex justify-between text-xs">
+                          <span>100</span>
+                          <span>50K</span>
+                        </div>
+                        {field.state.meta.errors.length > 0 && (
+                          <p className="mt-2 text-sm text-red-500">
+                            {getErrorMessage(field.state.meta.errors)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                )}
 
                 <form.Field
                   name="expectedReturn"
@@ -330,6 +443,20 @@ const StepUpSIPCalculator = () => {
 
                     <div className="border-border flex items-center justify-between border-b pb-4">
                       <span className="text-muted-foreground">
+                        Step-Up{' '}
+                        {stepUpFrequency === 'monthly'
+                          ? '(Monthly)'
+                          : '(Yearly)'}
+                      </span>
+                      <span className="text-primary text-lg font-medium">
+                        {stepUpType === 'percentage'
+                          ? `${stepUpPercentage}%`
+                          : formatCurrency(stepUpValue)}
+                      </span>
+                    </div>
+
+                    <div className="border-border flex items-center justify-between border-b pb-4">
+                      <span className="text-muted-foreground">
                         Final Monthly SIP
                       </span>
                       <span className="text-primary text-lg font-medium">
@@ -412,7 +539,10 @@ const StepUpSIPCalculator = () => {
               initialInvestment={initialInvestment}
               annualRate={expectedReturn}
               years={timePeriod}
-              stepUpPercentage={stepUpPercentage}
+              stepUpPercentage={
+                stepUpType === 'percentage' ? stepUpPercentage : undefined
+              }
+              stepUpAmount={stepUpType === 'value' ? stepUpValue : undefined}
               stepUpFrequency={stepUpFrequency}
             />
           </div>
