@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Wallet,
+  Calculator,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -14,24 +15,35 @@ import {
 } from '@/components/ui/card';
 
 const Tools = () => {
-  const tools = [
+  const tools: Array<{
+    title: string;
+    description: string;
+    icon: React.ComponentType<{ className?: string }>;
+    href: string;
+  }> = [
     {
       title: 'SIP',
       description: 'Calculate your SIP amount and pension easily',
       icon: TrendingUp,
-      href: '/tools/sip-calculator' as const,
+      href: '/tools/sip-calculator',
     },
     {
       title: 'Step-Up SIP',
       description: 'Calculate SIP with annual increments for better returns',
       icon: ArrowUpRight,
-      href: '/tools/stepup-sip-calculator' as const,
+      href: '/tools/stepup-sip-calculator',
+    },
+    {
+      title: 'Future Value',
+      description: 'Calculate the future value of your lumpsum investment',
+      icon: Calculator,
+      href: '/tools/future-value-calculator',
     },
     {
       title: 'Goal',
       description: 'Calculate your NPS amount and pension easily',
       icon: PiggyBank,
-      href: '/tools/goal-calculator' as const,
+      href: '/tools/goal-calculator',
     },
 
     {
@@ -39,7 +51,7 @@ const Tools = () => {
       description:
         'Plan your retirement income with SWP sustainability analysis',
       icon: Wallet,
-      href: '/tools/passive-income-calculator' as const,
+      href: '/tools/passive-income-calculator',
     },
   ];
 
@@ -61,7 +73,8 @@ const Tools = () => {
         <div className="section-container max-w-5xl">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {tools.map((tool) => (
-              <Link key={tool.href} href={tool.href} className="group">
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              <Link key={tool.href} href={tool.href as any} className="group">
                 <Card className="hover:border-accent h-full transition-all hover:shadow-lg">
                   <CardHeader>
                     <div className="bg-accent/10 mb-4 flex h-12 w-12 items-center justify-center rounded-lg">
