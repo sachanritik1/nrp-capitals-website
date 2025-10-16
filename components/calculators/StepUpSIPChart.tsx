@@ -128,182 +128,200 @@ const StepUpSIPChart = ({
   };
 
   return (
-    <div className="mt-8 space-y-8">
-      {/* Comparison Bar Chart */}
-      <div>
-        <h3 className="mb-4 text-lg font-semibold">
-          Step-Up SIP vs Normal SIP Comparison
-        </h3>
-        <ChartContainer
-          config={{
-            normalPart: {
-              label: 'Base Value',
-              color: '#3b82f6',
-            },
-            stepUpBonus: {
-              label: 'Step-Up Bonus',
-              color: '#10b981',
-            },
-          }}
-          className="h-[250px] w-full"
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={comparisonData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis type="number" tickFormatter={formatChartCurrency} />
-              <YAxis dataKey="category" type="category" width={100} />
-              <ChartTooltip
-                cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}
-                content={
-                  <ChartTooltipContent
-                    formatter={(value, name) => (
-                      <>
-                        <span className="text-foreground font-mono font-medium tabular-nums">
-                          {formatCompactNumber(Number(value))}
-                        </span>
-                        <span className="text-muted-foreground ml-1">
-                          {name}
-                        </span>
-                      </>
-                    )}
-                  />
-                }
+    <div className="mt-8">
+      <div className="flex flex-col gap-8 lg:flex-row">
+        {/* Growth Over Time Chart - Left Side (60%) */}
+        <div className="lg:w-[60%]">
+          <h3 className="mb-4 text-lg font-semibold">
+            Investment Growth Over Time
+          </h3>
+          <ChartContainer config={chartConfig} className="h-[400px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient
+                    id="colorInvestedStepUp"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="var(--color-invested)"
+                      stopOpacity={0.3}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--color-invested)"
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                  <linearGradient
+                    id="colorValueStepUp"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="var(--color-value)"
+                      stopOpacity={0.3}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--color-value)"
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="year"
+                  label={{
+                    value: 'Years',
+                    position: 'insideBottom',
+                    offset: -5,
+                  }}
+                  className="text-xs"
+                />
+                <YAxis
+                  tickFormatter={formatChartCurrency}
+                  className="text-xs"
+                />
+                <ChartTooltip
+                  cursor={{ stroke: '#ccc', strokeWidth: 1 }}
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(value) => `Year ${value}`}
+                      formatter={(value, name) => (
+                        <>
+                          <span className="text-foreground font-mono font-medium tabular-nums">
+                            {formatCompactNumber(Number(value))}
+                          </span>
+                          <span className="text-muted-foreground ml-1">
+                            {name}
+                          </span>
+                        </>
+                      )}
+                    />
+                  }
+                />
+                <Area
+                  type="monotone"
+                  dataKey="invested"
+                  stroke="var(--color-invested)"
+                  fill="url(#colorInvestedStepUp)"
+                  strokeWidth={2}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="var(--color-value)"
+                  fill="url(#colorValueStepUp)"
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+          <div className="mt-4 flex justify-center gap-6 text-sm">
+            <div className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 rounded-sm"
+                style={{ backgroundColor: '#3b82f6' }}
               />
-              <Bar
-                dataKey="normalPart"
-                stackId="a"
-                fill="#3b82f6"
-                radius={[0, 0, 0, 0]}
+              <span className="text-muted-foreground">Amount Invested</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 rounded-sm"
+                style={{ backgroundColor: '#10b981' }}
               />
-              <Bar
-                dataKey="stepUpBonus"
-                stackId="a"
-                fill="#10b981"
-                radius={[0, 4, 4, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartContainer>
-        <div className="mt-4 flex justify-center gap-6 text-sm">
-          <div className="flex items-center gap-2">
-            <div
-              className="h-3 w-3 rounded-sm"
-              style={{ backgroundColor: '#3b82f6' }}
-            />
-            <span className="text-muted-foreground">Base Value</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              className="h-3 w-3 rounded-sm"
-              style={{ backgroundColor: '#10b981' }}
-            />
-            <span className="text-muted-foreground">Step-Up Bonus</span>
+              <span className="text-muted-foreground">Investment Value</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Growth Over Time Chart */}
-      <div>
-        <h3 className="mb-4 text-lg font-semibold">
-          Investment Growth Over Time
-        </h3>
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData}>
-              <defs>
-                <linearGradient
-                  id="colorInvestedStepUp"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-invested)"
-                    stopOpacity={0.3}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-invested)"
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-                <linearGradient
-                  id="colorValueStepUp"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-value)"
-                    stopOpacity={0.3}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-value)"
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis
-                dataKey="year"
-                label={{ value: 'Years', position: 'insideBottom', offset: -5 }}
-                className="text-xs"
+        {/* Comparison Bar Chart - Right Side (40%) */}
+        <div className="lg:w-[40%]">
+          <h3 className="mb-4 text-lg font-semibold">SIP Comparison</h3>
+          <ChartContainer
+            config={{
+              normalPart: {
+                label: 'Base Value',
+                color: '#3b82f6',
+              },
+              stepUpBonus: {
+                label: 'Step-Up Bonus',
+                color: '#10b981',
+              },
+            }}
+            className="h-[400px] w-full"
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={comparisonData}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="category"
+                  type="category"
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                  className="text-xs"
+                />
+                <YAxis
+                  type="number"
+                  tickFormatter={formatChartCurrency}
+                  className="text-xs"
+                />
+                <ChartTooltip
+                  cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}
+                  content={
+                    <ChartTooltipContent
+                      formatter={(value, name) => (
+                        <>
+                          <span className="text-foreground font-mono font-medium tabular-nums">
+                            {formatCompactNumber(Number(value))}
+                          </span>
+                          <span className="text-muted-foreground ml-1">
+                            {name}
+                          </span>
+                        </>
+                      )}
+                    />
+                  }
+                />
+                <Bar
+                  dataKey="normalPart"
+                  stackId="a"
+                  fill="#3b82f6"
+                  radius={[0, 0, 0, 0]}
+                />
+                <Bar
+                  dataKey="stepUpBonus"
+                  stackId="a"
+                  fill="#10b981"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+          <div className="mt-4 flex justify-center gap-6 text-sm">
+            <div className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 rounded-sm"
+                style={{ backgroundColor: '#3b82f6' }}
               />
-              <YAxis tickFormatter={formatChartCurrency} className="text-xs" />
-              <ChartTooltip
-                cursor={{ stroke: '#ccc', strokeWidth: 1 }}
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(value) => `Year ${value}`}
-                    formatter={(value, name) => (
-                      <>
-                        <span className="text-foreground font-mono font-medium tabular-nums">
-                          {formatCompactNumber(Number(value))}
-                        </span>
-                        <span className="text-muted-foreground ml-1">
-                          {name}
-                        </span>
-                      </>
-                    )}
-                  />
-                }
+              <span className="text-muted-foreground">Base Value</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 rounded-sm"
+                style={{ backgroundColor: '#10b981' }}
               />
-              <Area
-                type="monotone"
-                dataKey="invested"
-                stroke="var(--color-invested)"
-                fill="url(#colorInvestedStepUp)"
-                strokeWidth={2}
-              />
-              <Area
-                type="monotone"
-                dataKey="value"
-                stroke="var(--color-value)"
-                fill="url(#colorValueStepUp)"
-                strokeWidth={2}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </ChartContainer>
-        <div className="mt-4 flex justify-center gap-6 text-sm">
-          <div className="flex items-center gap-2">
-            <div
-              className="h-3 w-3 rounded-sm"
-              style={{ backgroundColor: '#3b82f6' }}
-            />
-            <span className="text-muted-foreground">Amount Invested</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              className="h-3 w-3 rounded-sm"
-              style={{ backgroundColor: '#10b981' }}
-            />
-            <span className="text-muted-foreground">Investment Value</span>
+              <span className="text-muted-foreground">Step-Up Bonus</span>
+            </div>
           </div>
         </div>
       </div>
