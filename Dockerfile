@@ -1,45 +1,49 @@
-# Don't use as is, might need configuration as per project's needs.
+FROM node:22-alpine AS base
 
-# Stage 1: Install Dependencies
-FROM node:20-alpine AS deps
+FROM base AS deps
+RUN apk add --no-cache libc6-compat
 WORKDIR /app
-ARG NEXT_PUBLIC_PROD_API_BASE_URL
-ENV NEXT_PUBLIC_PROD_API_BASE_URL=$NEXT_PUBLIC_PROD_API_BASE_URL
 
-# Copy package files
-COPY package.json yarn.lock ./
-RUN yarn install --force
+COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
+RUN \
+    if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
+    elif [ -f package-lock.json ]; then npm ci; \
+    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \
+    else echo "Lockfile not found." && exit 1; \
+    fi
 
-# Stage 2: Build Application
-FROM node:20-alpine AS builder
+FROM base AS builder
 WORKDIR /app
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
+# Accept build arguments
+# ARG NEXT_PUBLIC_SERVER_URL
 
-# Copy source code and dependencies
-COPY . .
+# Set as environment variables
+# ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
+
 COPY --from=deps /app/node_modules ./node_modules
+COPY . .
 
-# Build Next.js application
-RUN yarn build && \
-    mkdir -p .next/standalone/.next && \
-    cp -r public .next/standalone/ && \
-    cp -r .next/static .next/standalone/.next/
+RUN \
+    if [ -f yarn.lock ]; then yarn build; \
+    elif [ -f package-lock.json ]; then npm run build; \
+    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm build; \
+    else echo "Lockfile not found." && exit 1; \
+    fi
 
-# Stage 3: Run Production Server
-FROM node:20-alpine AS runner
+FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
 
-# Copy built application
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/standalone/.next ./.next
-COPY --from=builder /app/.next/standalone/public ./public
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nextjs -u 1001
 
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
 EXPOSE 3000
+ENV PORT=3000
 
-# Use exec form of CMD for proper signal handling
-CMD ["node", "server.js"]
+CMD HOSTNAME="0.0.0.0" node server.js
