@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { TrendingUp, Users, BarChart3, Globe, Activity } from 'lucide-react';
 import {
