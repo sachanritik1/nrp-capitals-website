@@ -70,12 +70,12 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                {/* <Link
-                  href="/offerings"
+                <Link
+                  href="/offererings"
                   className="hover:text-accent text-sm transition-colors"
                 >
                   Offerings
-                </Link> */}
+                </Link>
               </li>
               <li>
                 <Link
@@ -126,19 +126,19 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/privacy"
+                  href="/privacy-policy"
                   className="hover:text-accent text-sm transition-colors"
                 >
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                {/* <Link
-                  href="/terms"
+                <Link
+                  href="/terms-and-conditions"
                   className="hover:text-accent text-sm transition-colors"
                 >
-                  Terms of Service
-                </Link> */}
+                  Terms & Conditions
+                </Link>
               </li>
               <li>
                 {/* <Link

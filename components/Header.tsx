@@ -31,7 +31,7 @@ const Header = () => {
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
-    { name: 'Offerings', path: '/offerings', hasSubmenu: true },
+    { name: 'Offerings', path: '/offererings', hasSubmenu: true },
     { name: 'Who We Serve', path: '/who-we-serve' },
     { name: 'Insights', path: '/insights' },
     { name: 'Tools', path: '/tools' },
@@ -39,10 +39,10 @@ const Header = () => {
   ];
 
   const offeringsSubmenu = [
-    { name: 'Mutual Fund Distribution', path: '/offerings#mutual-funds' },
-    { name: 'Family Office Services', path: '/offerings#family-office' },
-    { name: 'CFO Model', path: '/offerings#cfo-model' },
-    { name: 'NRP 360° Dashboard', path: '/offerings#dashboard' },
+    { name: 'Mutual Fund Distribution', path: '/offererings#mutual-funds' },
+    { name: 'Family Office Services', path: '/offererings#family-office' },
+    { name: 'CFO Model', path: '/offererings#cfo-model' },
+    { name: 'NRP 360° Dashboard', path: '/offererings#dashboard' },
   ];
 
   return (
