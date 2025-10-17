@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { Button } from './ui/button';
@@ -12,19 +12,11 @@ import {
 } from './ui/navigation-menu';
 import { usePathname } from 'next/navigation';
 import { UrlObject } from 'url';
+import { cn } from '@/lib/utils';
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const isActive = (path: string) => pathname === path;
 
@@ -46,23 +38,25 @@ const Header = () => {
   ];
 
   return (
-    <header
-      id="site-header"
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        isScrolled
-          ? 'bg-background/95 shadow-md backdrop-blur-md'
-          : 'bg-background'
-      }`}
-    >
-      <div className="section-container">
-        <div className="flex h-20 items-center justify-between">
+    <div className="sticky top-5 z-50 mx-auto w-full max-w-7xl">
+      <header
+        id="site-header"
+        className={cn(
+          'rounded-lg border shadow',
+          'bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-lg',
+        )}
+      >
+        <nav className="mx-auto flex items-center justify-between p-1.5">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-3">
-            <div className="bg-primary flex h-12 w-12 items-center justify-center rounded-lg">
-              <span className="text-accent text-2xl font-bold">N</span>
+          <Link
+            href="/"
+            className="hover:bg-accent/10 flex items-center space-x-3 rounded-md px-2 py-1 transition-colors"
+          >
+            <div className="bg-primary flex h-10 w-10 items-center justify-center rounded-lg">
+              <span className="text-accent text-xl font-bold">N</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-primary font-serif text-xl font-bold">
+              <span className="text-primary font-serif text-lg font-bold">
                 NRP Capitals
               </span>
               <span className="text-muted-foreground text-xs">
@@ -72,7 +66,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center space-x-1 lg:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) =>
               link.hasSubmenu ? (
                 <NavigationMenu key={link.name}>
@@ -120,56 +114,69 @@ const Header = () => {
                 </Link>
               ),
             )}
+          </div>
+
+          {/* Right side buttons */}
+          <div className="flex items-center gap-2">
             <Button
               asChild
-              className="bg-accent text-accent-foreground hover:bg-accent/90 ml-4"
+              size="sm"
+              className="bg-accent text-accent-foreground hover:bg-accent/90 hidden lg:inline-flex"
             >
               <Link href="/login">Client Login</Link>
             </Button>
-          </nav>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="hover:bg-accent/10 btn-mobile-toggle rounded-lg p-2 transition-colors lg:hidden"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-expanded={isOpen}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
+            {/* Mobile Menu Button */}
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => setIsOpen(!isOpen)}
+              className="lg:hidden"
+              aria-expanded={isOpen}
+              aria-label="Toggle menu"
+            >
+              {isOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        </nav>
 
-        {/* Mobile Navigation */}
+        {/* Mobile Navigation - Dropdown from top */}
         {isOpen && (
-          <nav
-            id="mobile-nav"
-            className="border-border animate-slide-in border-t py-6 lg:hidden"
-          >
-            <div className="flex flex-col space-y-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.path as unknown as UrlObject}
-                  className={`rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                    isActive(link.path)
-                      ? 'text-accent bg-accent/10'
-                      : 'text-foreground hover:bg-accent/5'
-                  }`}
-                  onClick={() => setIsOpen(false)}
+          <div className="animate-slide-down-menu absolute top-full right-0 left-0 mt-2 lg:hidden">
+            <div className="bg-background rounded-lg border shadow backdrop-blur-md">
+              <div className="flex flex-col gap-1 p-3">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    href={link.path as unknown as UrlObject}
+                    className={`rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                      isActive(link.path)
+                        ? 'text-accent bg-accent/10'
+                        : 'text-foreground hover:bg-accent/5'
+                    }`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+                <Button
+                  asChild
+                  className="bg-accent text-accent-foreground mt-2 w-full"
                 >
-                  {link.name}
-                </Link>
-              ))}
-              <Button asChild className="bg-accent text-accent-foreground mt-4">
-                <Link href="/login" onClick={() => setIsOpen(false)}>
-                  Client Login
-                </Link>
-              </Button>
+                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                    Client Login
+                  </Link>
+                </Button>
+              </div>
             </div>
-          </nav>
+          </div>
         )}
-      </div>
-    </header>
+      </header>
+    </div>
   );
 };
 
