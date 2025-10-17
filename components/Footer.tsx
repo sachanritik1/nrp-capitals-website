@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Mail, Phone, MapPin, Linkedin, Twitter } from 'lucide-react';
+import { COMPANY_INFO } from '@/lib/constants';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -201,16 +202,16 @@ const Footer = () => {
                 </strong>
               </p>
               <p>
-                NRP Capitals is an AMFI-registered Mutual Fund Distributor (ARN:
-                XXXX). We do not provide investment advice or portfolio
-                management services. Past performance may or may not be
-                sustained in future.
+                NRP Capitals is an AMFI-registered Mutual Fund Distributor (ARN:{' '}
+                {COMPANY_INFO.ARN_NUMBER}). We do not provide investment advice
+                or portfolio management services. Past performance may or may
+                not be sustained in future.
               </p>
             </div>
             <div className="text-primary-foreground/70 flex flex-col items-center justify-between gap-4 text-xs md:flex-row">
               <p>© {currentYear} NRP Capitals. All rights reserved.</p>
               <div className="flex items-center space-x-4">
-                <span>ARN: XXXX</span>
+                <span>ARN: {COMPANY_INFO.ARN_NUMBER}</span>
                 <span>|</span>
                 <span>SEBI Registered</span>
                 <span>|</span>

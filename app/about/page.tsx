@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { COMPANY_INFO } from '@/lib/constants';
 
 const About = () => {
   const [selectedLeader, setSelectedLeader] = useState<number | null>(null);
@@ -361,7 +362,9 @@ const About = () => {
                 <p className="text-primary text-sm font-semibold">
                   AMFI Registered
                 </p>
-                <p className="text-muted-foreground text-xs">ARN XXXX</p>
+                <p className="text-muted-foreground text-xs">
+                  ARN {COMPANY_INFO.ARN_NUMBER}
+                </p>
               </div>
               <div className="text-center">
                 <div className="bg-accent/10 mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full">
