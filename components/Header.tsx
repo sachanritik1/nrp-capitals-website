@@ -43,7 +43,7 @@ const Header = () => {
         id="site-header"
         className={cn(
           'rounded-lg border shadow',
-          'bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-lg',
+          'bg-background/95 supports-[backdrop-filter]:bg-background/80 mx-4 backdrop-blur-lg',
         )}
       >
         <nav className="mx-auto flex items-center justify-between p-1.5">
