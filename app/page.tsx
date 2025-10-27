@@ -11,6 +11,7 @@ import LeadForm from '@/components/LeadForm';
 import Link from 'next/link';
 import Image from 'next/image';
 import { TypewriterEffectSmooth } from '@/components/ui/typewriter-effect';
+import { Spotlight } from '@/components/ui/spotlight-new';
 
 const Home = () => {
   return (
@@ -176,7 +177,17 @@ const Home = () => {
       </div>
 
       {/* The Challenge & The Solution */}
-      <section className="section-padding bg-background">
+      <section className="section-padding bg-background relative overflow-hidden">
+        <Spotlight
+          gradientFirst="radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(43, 63%, 52%, 0.15) 0, hsla(213, 72%, 15%, 0.08) 50%, hsla(43, 63%, 52%, 0) 80%)"
+          gradientSecond="radial-gradient(50% 50% at 50% 50%, hsla(43, 63%, 52%, 0.1) 0, hsla(213, 72%, 15%, 0.05) 80%, transparent 100%)"
+          gradientThird="radial-gradient(50% 50% at 50% 50%, hsla(213, 72%, 15%, 0.08) 0, hsla(43, 63%, 52%, 0.04) 80%, transparent 100%)"
+          translateY={-250}
+          width={600}
+          height={1400}
+          duration={8}
+          xOffset={150}
+        />
         <div className="section-container">
           <div className="slide-up mb-16 text-center">
             <h2 className="heading-lg text-primary mb-4">
@@ -215,24 +226,6 @@ const Home = () => {
               </p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Social Proof */}
-      <section
-        className="py-12"
-        style={{ backgroundColor: 'hsl(var(--section-bg))' }}
-      >
-        <div className="section-container text-center">
-          <p className="text-muted-foreground mx-auto max-w-3xl text-lg">
-            <span className="text-primary font-semibold">
-              Serving families, professionals, and entrepreneurs across India
-              and NRIs in 12+ countries.
-            </span>{' '}
-            <Link href="/about#impact" className="text-accent hover:underline">
-              See our story
-            </Link>
-          </p>
         </div>
       </section>
 
