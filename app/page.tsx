@@ -309,6 +309,369 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Our Offerings */}
+      <section
+        className="section-padding"
+        style={{ backgroundColor: 'hsl(var(--section-bg))' }}
+      >
+        <div className="section-container">
+          <div className="slide-up mb-16 text-center">
+            <h2 className="heading-lg text-primary mb-4">Our Offerings</h2>
+            <p className="text-muted-foreground mx-auto max-w-2xl text-xl">
+              Financial Product Distribution Services
+            </p>
+          </div>
+
+          <div className="mx-auto max-w-6xl space-y-12">
+            {/* Mutual Fund Distribution */}
+            <div className="feature-card">
+              <div className="mb-6 flex items-start gap-4">
+                <span className="text-accent text-4xl">🏦</span>
+                <div>
+                  <h3 className="text-primary mb-4 font-serif text-2xl font-semibold">
+                    Mutual Fund Distribution Services
+                  </h3>
+                  <p className="text-muted-foreground mb-6 text-lg leading-relaxed">
+                    A full spectrum of investment options through top AMCs,
+                    designed to balance safety, growth, and liquidity — all
+                    executed with transparency and discipline.
+                  </p>
+                </div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {[
+                  {
+                    title: 'Equity Funds',
+                    subtitle: 'Large, Mid, Small Cap',
+                    description: 'For long-term wealth creation.',
+                  },
+                  {
+                    title: 'Hybrid & Asset Allocation Funds',
+                    description: 'For diversification and balanced growth.',
+                  },
+                  {
+                    title: 'Debt & Fixed Income Funds',
+                    description: 'For predictable income and stability.',
+                  },
+                  {
+                    title: 'ELSS & Tax-Saving Funds',
+                    description: 'For efficient tax management.',
+                  },
+                  {
+                    title: 'International & Global Funds',
+                    description: 'Access to global opportunities.',
+                  },
+                  {
+                    title: 'Gold & Silver FoFs / ETFs',
+                    description:
+                      'For protection against inflation and currency risk.',
+                  },
+                ].map((fund, index) => (
+                  <div key={index} className="bg-background/50 rounded-lg p-4">
+                    <h4 className="text-primary mb-2 font-semibold">
+                      {fund.title}
+                    </h4>
+                    {fund.subtitle && (
+                      <p className="text-accent mb-1 text-sm">
+                        {fund.subtitle}
+                      </p>
+                    )}
+                    <p className="text-muted-foreground text-sm">
+                      {fund.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* SIF */}
+              <div className="bg-accent/5 border-accent/20 mt-6 rounded-lg border p-6">
+                <h4 className="text-primary mb-2 text-lg font-semibold">
+                  Specialised Investment Fund (SIF)
+                </h4>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Unlock sophisticated investment strategies with SIFs, the new
+                  SEBI-approved bridge between mutual funds and PMS.
+                </p>
+              </div>
+            </div>
+
+            {/* Alternative & Portfolio Management */}
+            <div className="feature-card">
+              <div className="mb-6 flex items-start gap-4">
+                <span className="text-accent text-4xl">💼</span>
+                <div>
+                  <h3 className="text-primary mb-2 font-serif text-2xl font-semibold">
+                    Alternative & Portfolio Management Solutions
+                  </h3>
+                  <p className="text-muted-foreground text-sm italic">
+                    (Available for eligible investors as per SEBI regulations)
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-4">
+                {[
+                  {
+                    title: 'AIF (Alternative Investment Funds)',
+                    description:
+                      'Curated fund opportunities across private equity, real estate, and structured credit.',
+                  },
+                  {
+                    title: 'PMS (Portfolio Management Services)',
+                    description:
+                      'Professionally managed portfolios tailored for wealth creation beyond traditional funds.',
+                  },
+                  {
+                    title: 'Unlisted & Private Market Opportunities',
+                    subtitle: 'for eligible investors',
+                    description:
+                      'Early access to high-growth themes and businesses.',
+                  },
+                ].map((solution, index) => (
+                  <div key={index} className="bg-background/50 rounded-lg p-5">
+                    <h4 className="text-primary mb-2 font-semibold">
+                      {solution.title}
+                    </h4>
+                    {solution.subtitle && (
+                      <p className="text-accent mb-1 text-sm italic">
+                        ({solution.subtitle})
+                      </p>
+                    )}
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {solution.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="bg-background/70 border-muted mt-6 rounded-lg border p-4">
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  All investments facilitated through empanelled and
+                  SEBI-registered product providers; NRP Capitals acts purely as
+                  a distributor/execution partner.
+                </p>
+              </div>
+            </div>
+
+            {/* Insurance & Protection */}
+            <div className="feature-card">
+              <div className="mb-6 flex items-start gap-4">
+                <span className="text-accent text-4xl">💰</span>
+                <div>
+                  <h3 className="text-primary mb-4 font-serif text-2xl font-semibold">
+                    Insurance & Protection
+                  </h3>
+                  <p className="text-muted-foreground text-lg leading-relaxed">
+                    True financial planning starts with protection. We
+                    facilitate policies that ensure your family&apos;s financial
+                    security before investing for growth.
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-6">
+                {/* Life Insurance */}
+                <div className="bg-background/50 rounded-lg p-5">
+                  <h4 className="text-primary mb-3 text-lg font-semibold">
+                    Life Insurance
+                  </h4>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    <span className="font-medium">
+                      Term Life & Long-term Protection Plans
+                    </span>{' '}
+                    – to secure your family&apos;s income and goals.
+                  </p>
+                </div>
+
+                {/* Health Insurance */}
+                <div className="bg-background/50 rounded-lg p-5">
+                  <h4 className="text-primary mb-3 text-lg font-semibold">
+                    Health & Critical Illness Insurance
+                  </h4>
+                  <div className="space-y-2">
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      <span className="font-medium">
+                        Comprehensive Health, Top-up & Global Cover Plans
+                      </span>{' '}
+                      – to safeguard against medical inflation and unexpected
+                      costs.
+                    </p>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      <span className="font-medium">
+                        Critical Illness / Accident Riders
+                      </span>{' '}
+                      – for additional financial protection.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-background/70 border-muted mt-6 rounded-lg border p-4">
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  All policies executed through IRDAI-licensed insurers and
+                  partners; NRP Capitals acts as a registered distributor and
+                  not an advisor.
+                </p>
+              </div>
+            </div>
+
+            {/* Complementary Support Services */}
+            <div className="feature-card">
+              <div className="mb-6 flex items-start gap-4">
+                <span className="text-accent text-4xl">🌐</span>
+                <div>
+                  <h3 className="text-primary mb-2 font-serif text-2xl font-semibold">
+                    Complementary Support Services
+                  </h3>
+                </div>
+              </div>
+              <div className="space-y-4">
+                {[
+                  {
+                    title: 'Portfolio Consolidation Dashboard',
+                    description:
+                      'Track all your investments, across AMCs and categories, in one place.',
+                  },
+                  {
+                    title: 'Nominee Review & Family Documentation Audit',
+                    description:
+                      'Ensure every account is updated and every asset has a rightful nominee.',
+                  },
+                  {
+                    title: 'Family Office Lite',
+                    description:
+                      'Structured wealth tracking, philanthropy planning, and transition support for families moving toward HNI-level portfolios.',
+                  },
+                  {
+                    title: 'NRP 360° Execution',
+                    description:
+                      'Comprehensive readiness framework covering Wills, nominations, documentation, and legacy transfer.',
+                  },
+                ].map((service, index) => (
+                  <div key={index} className="bg-background/50 rounded-lg p-5">
+                    <h4 className="text-primary mb-2 font-semibold">
+                      {service.title}
+                    </h4>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {service.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* The NRP Advantage */}
+      <section className="section-padding bg-background">
+        <div className="section-container">
+          <div className="slide-up mb-16 text-center">
+            <h2 className="heading-lg text-primary mb-4">The NRP Advantage</h2>
+            <p className="text-accent mx-auto max-w-2xl text-xl font-semibold">
+              Why Discerning Families Choose NRP
+            </p>
+          </div>
+
+          <div className="mx-auto max-w-5xl">
+            <div className="grid gap-8 md:grid-cols-2">
+              {[
+                {
+                  commitment: 'Compliance-First Execution',
+                  outcome: 'Confidence and peace of mind.',
+                  description:
+                    'Every action is transparent, regulated, and executed on trusted platforms like NSE NMF II & BSE Star MF.',
+                },
+                {
+                  commitment: 'A Framework-Driven Approach',
+                  outcome: 'Clarity and purpose.',
+                  description:
+                    'Every rupee is tagged to a specific purpose, eliminating guesswork and emotional decision-making.',
+                },
+                {
+                  commitment: 'The Personal CFO Mindset',
+                  outcome: 'A holistic, organized financial life.',
+                  description:
+                    'We act as your dedicated execution partner, helping you organize your finances, not just invest them.',
+                },
+                {
+                  commitment: 'Unbiased Execution',
+                  outcome: 'Empowerment and control.',
+                  description:
+                    'As distributors, not advisors, our focus is on facilitating your strategy with precision and integrity.',
+                },
+              ].map((advantage, index) => (
+                <div
+                  key={index}
+                  className="feature-card"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  <div className="mb-4">
+                    <h3 className="text-primary mb-2 font-serif text-xl font-semibold">
+                      {advantage.commitment}
+                    </h3>
+                    <p className="text-accent text-sm font-semibold">
+                      {advantage.outcome}
+                    </p>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {advantage.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Your Next Step - CTA Section */}
+      <section
+        className="section-padding"
+        style={{ backgroundColor: 'hsl(var(--section-bg))' }}
+      >
+        <div className="section-container">
+          <div className="slide-up mx-auto max-w-4xl text-center">
+            <div className="mb-8">
+              <h2 className="heading-lg text-primary mb-6">
+                Ready to see what your money could be doing?
+              </h2>
+              <p className="text-muted-foreground mx-auto max-w-2xl text-xl leading-relaxed">
+                Let&apos;s align your rupees to the goals that matter most.
+              </p>
+            </div>
+
+            <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:justify-center">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button size="lg" className="group text-lg">
+                    <span className="mr-2">📈</span>
+                    Start Your Framework Journey
+                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Start Your Framework Journey</DialogTitle>
+                  </DialogHeader>
+                  <LeadForm source="framework_journey_cta" />
+                </DialogContent>
+              </Dialog>
+
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button size="lg" variant="outline" className="group text-lg">
+                    <span className="mr-2">📩</span>
+                    Request the &quot;Every Rupee Has a Job&quot; Kit
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Request Your Kit</DialogTitle>
+                  </DialogHeader>
+                  <LeadForm source="every_rupee_kit_cta" />
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Remaining sections continue... */}
     </div>
   );
