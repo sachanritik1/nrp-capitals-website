@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import LeadForm from '@/components/LeadForm';
 import Link from 'next/link';
+import Image from 'next/image';
 import { TypewriterEffectSmooth } from '@/components/ui/typewriter-effect';
 
 const Home = () => {
@@ -105,17 +106,74 @@ const Home = () => {
             </div>
           </div>
         </div>
-
-        {/* Wave separator */}
-        <div className="absolute right-0 bottom-0 left-0">
-          <svg
-            viewBox="0 0 1440 120"
-            className="fill-background h-16 w-full md:h-24"
-          >
-            <path d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
-          </svg>
-        </div>
       </section>
+
+      {/* Three Pillars - Monk Cards - Overlapping Hero and Next Section */}
+      <div className="relative z-20 -mt-10 mb-20 md:-mt-16 md:mb-24">
+        <div className="section-container">
+          <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
+            {/* Prosper */}
+            <div className="feature-card group text-center transition-all hover:scale-105">
+              <div className="relative mx-auto mb-6 h-32 w-32">
+                <Image
+                  src="/prosper-monk.png"
+                  alt="Prosper - Effective planning leads to a better future"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <h3 className="text-primary mb-3 font-serif text-2xl font-semibold">
+                Prosper
+              </h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Effective planning leads to a better future.{' '}
+                <span className="text-accent font-semibold">PLAN</span> well.
+              </p>
+            </div>
+
+            {/* Protect */}
+            <div className="feature-card group text-center transition-all hover:scale-105">
+              <div className="relative mx-auto mb-6 h-32 w-32">
+                <Image
+                  src="/protect-monk.png"
+                  alt="Protect - Your goals need protection"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <h3 className="text-primary mb-3 font-serif text-2xl font-semibold">
+                Protect
+              </h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Your goals need{' '}
+                <span className="text-accent font-semibold">PROTECTION</span> in
+                your absence.
+              </p>
+            </div>
+
+            {/* Play */}
+            <div className="feature-card group text-center transition-all hover:scale-105">
+              <div className="relative mx-auto mb-6 h-32 w-32">
+                <Image
+                  src="/play-monk.png"
+                  alt="Play - Plan and Protect so you can Play"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <h3 className="text-primary mb-3 font-serif text-2xl font-semibold">
+                Play
+              </h3>
+              <p className="text-muted-foreground leading-relaxed">
+                <span className="text-accent font-semibold">PLAN</span> and{' '}
+                <span className="text-accent font-semibold">PROTECT</span> so
+                that you can{' '}
+                <span className="text-accent font-semibold">PLAY</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* The Challenge & The Solution */}
       <section className="section-padding bg-background">
