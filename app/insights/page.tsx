@@ -205,7 +205,7 @@ const Insights = () => {
 
           <p className="text-primary-foreground/70 mt-4 text-sm">
             No spam, unsubscribe anytime. Read our{' '}
-            <Link href="/privacy" className="underline">
+            <Link href="/privacy-policy" className="underline">
               Privacy Policy
             </Link>
           </p>

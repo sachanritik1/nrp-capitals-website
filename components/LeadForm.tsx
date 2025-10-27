@@ -367,7 +367,7 @@ const LeadForm = ({ source, variant = 'modal' }: LeadFormProps) => {
       >
         Your information is secure and will only be used to contact you
         regarding your inquiry. Read our{' '}
-        <a href="/privacy" className="hover:text-accent underline">
+        <a href="/privacy-policy" className="hover:text-accent underline">
           Privacy Policy
         </a>
         .
