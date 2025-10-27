@@ -55,8 +55,13 @@ const Home = () => {
               </h1>
               <p className="text-primary-foreground/90 max-w-2xl text-xl leading-relaxed md:text-2xl">
                 Because money works best when it knows where it&apos;s going: we
-                help you Protect what you Save, Grow what you invest, and
-                Provide for your Goals.
+                help you{' '}
+                <span className="text-accent font-semibold">Protect</span> what
+                you <span className="text-accent font-semibold">Save</span>,{' '}
+                <span className="text-accent font-semibold">Grow</span> what you{' '}
+                <span className="text-accent font-semibold">invest</span>, and{' '}
+                <span className="text-accent font-semibold">Provide</span> for
+                your <span className="text-accent font-semibold">Goals</span>.
               </p>
               <p className="text-primary-foreground/80 max-w-2xl text-base leading-relaxed">
                 Ready to begin your wealth journey? Connect with our team to see
