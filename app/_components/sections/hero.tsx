@@ -1,15 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import LeadForm from '@/components/lead-form';
 import Link from 'next/link';
 import { TypewriterEffectSmooth } from '@/components/ui/typewriter-effect';
+import { LeadFormDialog } from '@/components/lead-form-dialog';
 
 const Hero = () => {
   return (
@@ -66,27 +59,16 @@ const Hero = () => {
               how disciplined execution can bring clarity to your goals.
             </p>
             <div className="flex flex-col gap-4 pt-4 sm:flex-row">
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button
-                    id="cta-schedule"
-                    size="lg"
-                    className="btn-hero px-10 py-6 text-lg"
-                    aria-label="Book an appointment with NRP Capitals"
-                  >
-                    📊 Book an Appointment{' '}
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[600px]" id="modal-schedule">
-                  <DialogHeader>
-                    <DialogTitle className="font-serif text-2xl">
-                      Let&apos;s Connect Over What Truly Matters: Your Goals
-                    </DialogTitle>
-                  </DialogHeader>
-                  <LeadForm source="Home Hero" />
-                </DialogContent>
-              </Dialog>
+              <LeadFormDialog source="Home Hero" dialogId="modal-schedule">
+                <Button
+                  id="cta-schedule"
+                  size="lg"
+                  className="btn-hero px-10 py-6 text-lg"
+                  aria-label="Book an appointment with NRP Capitals"
+                >
+                  📊 Book an Appointment <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </LeadFormDialog>
 
               <Button
                 size="lg"
