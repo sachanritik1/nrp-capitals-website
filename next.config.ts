@@ -5,7 +5,7 @@ import bundleAnalyzer from '@next/bundle-analyzer';
 const nextConfig: NextConfig = {
   experimental: {
     reactCompiler: true,
-    optimizePackageImports: ['icon-library'],
+    optimizePackageImports: ['lucide-react, motion/react'],
   },
   // Configure `pageExtensions` to include MDX files
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
