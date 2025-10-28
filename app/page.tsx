@@ -1,4 +1,4 @@
-import { ArrowRight, TrendingUp, BarChart3, Globe } from 'lucide-react';
+import { ArrowRight, BarChart3, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -250,13 +250,7 @@ const Home = () => {
                 description:
                   'A simple, visual way to understand where your rupees belong — safety, growth, or opportunity.',
               },
-              {
-                icon: TrendingUp,
-                title: 'B2A Framework',
-                subtitle: 'Balance to Action',
-                description:
-                  'Turn your balance sheet into a living plan. Move from "what you have" to "what\'s next."',
-              },
+
               {
                 icon: Globe,
                 title: 'PLAY Tool',
@@ -342,8 +336,8 @@ const Home = () => {
                 {[
                   {
                     title: 'Equity Funds',
-                    subtitle: 'Large, Mid, Small Cap',
-                    description: 'For long-term wealth creation.',
+                    // subtitle: 'Large, Mid, Small Cap',
+                    description: 'For long-term wealth creation. *',
                   },
                   {
                     title: 'Hybrid & Asset Allocation Funds',
@@ -371,11 +365,11 @@ const Home = () => {
                     <h4 className="text-primary mb-2 font-semibold">
                       {fund.title}
                     </h4>
-                    {fund.subtitle && (
+                    {/* {fund.subtitle && (
                       <p className="text-accent mb-1 text-sm">
                         {fund.subtitle}
                       </p>
-                    )}
+                    )} */}
                     <p className="text-muted-foreground text-sm">
                       {fund.description}
                     </p>
@@ -383,8 +377,8 @@ const Home = () => {
                 ))}
               </div>
 
-              {/* SIF */}
-              <div className="bg-accent/5 border-accent/20 mt-6 rounded-lg border p-6">
+              {/* TODO: This is a separate Offerings */}
+              {/* <div className="bg-accent/5 border-accent/20 mt-6 rounded-lg border p-6">
                 <h4 className="text-primary mb-2 text-lg font-semibold">
                   Specialised Investment Fund (SIF)
                 </h4>
@@ -392,7 +386,7 @@ const Home = () => {
                   Unlock sophisticated investment strategies with SIFs, the new
                   SEBI-approved bridge between mutual funds and PMS.
                 </p>
-              </div>
+              </div> */}
             </div>
 
             {/* Alternative & Portfolio Management */}
@@ -403,9 +397,6 @@ const Home = () => {
                   <h3 className="text-primary mb-2 font-serif text-2xl font-semibold">
                     Alternative & Portfolio Management Solutions
                   </h3>
-                  <p className="text-muted-foreground text-sm italic">
-                    (Available for eligible investors as per SEBI regulations)
-                  </p>
                 </div>
               </div>
               <div className="space-y-4">
@@ -422,7 +413,7 @@ const Home = () => {
                   },
                   {
                     title: 'Unlisted & Private Market Opportunities',
-                    subtitle: 'for eligible investors',
+                    // subtitle: 'for eligible investors',
                     description:
                       'Early access to high-growth themes and businesses.',
                   },
@@ -431,11 +422,11 @@ const Home = () => {
                     <h4 className="text-primary mb-2 font-semibold">
                       {solution.title}
                     </h4>
-                    {solution.subtitle && (
+                    {/* {solution.subtitle && (
                       <p className="text-accent mb-1 text-sm italic">
                         ({solution.subtitle})
                       </p>
-                    )}
+                    )} */}
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       {solution.description}
                     </p>
@@ -475,8 +466,7 @@ const Home = () => {
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     <span className="font-medium">
                       Term Life & Long-term Protection Plans
-                    </span>{' '}
-                    – to secure your family&apos;s income and goals.
+                    </span>
                   </p>
                 </div>
 
@@ -489,15 +479,12 @@ const Home = () => {
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       <span className="font-medium">
                         Comprehensive Health, Top-up & Global Cover Plans
-                      </span>{' '}
-                      – to safeguard against medical inflation and unexpected
-                      costs.
+                      </span>
                     </p>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       <span className="font-medium">
                         Critical Illness / Accident Riders
-                      </span>{' '}
-                      – for additional financial protection.
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -532,11 +519,6 @@ const Home = () => {
                     title: 'Nominee Review & Family Documentation Audit',
                     description:
                       'Ensure every account is updated and every asset has a rightful nominee.',
-                  },
-                  {
-                    title: 'Family Office Lite',
-                    description:
-                      'Structured wealth tracking, philanthropy planning, and transition support for families moving toward HNI-level portfolios.',
                   },
                   {
                     title: 'NRP 360° Execution',
