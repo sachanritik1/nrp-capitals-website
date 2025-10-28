@@ -4,6 +4,7 @@ import CTASection from './_components/sections/cta-section';
 import FrameworkSection from './_components/sections/framework-section';
 import Hero from './_components/sections/hero';
 import OfferingsSection from './_components/sections/offerings-section';
+import TestimonialsSection from './_components/sections/testimonials-section';
 import ThreePillars from './_components/sections/three-pillars';
 
 const Home = () => {
@@ -26,6 +27,9 @@ const Home = () => {
 
       {/* Advantage section  */}
       <AdvantageSection />
+
+      {/* Testimonials section  */}
+      <TestimonialsSection />
 
       {/* CTA section  */}
       <CTASection />
