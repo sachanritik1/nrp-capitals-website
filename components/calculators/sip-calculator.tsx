@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { calculateSIP } from '@/lib/finance-utils';
 import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
-import InvestmentChart from './InvestmentChart';
+import InvestmentChart from './investment-chart';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 

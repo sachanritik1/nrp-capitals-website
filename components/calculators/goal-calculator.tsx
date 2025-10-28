@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { calculateSIPForGoal, calculateLumpSum } from '@/lib/finance-utils';
 import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
-import GoalChart from './GoalChart';
+import GoalChart from './goal-chart';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 

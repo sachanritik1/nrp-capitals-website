@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import LeadForm from '@/components/LeadForm';
+import LeadForm from '@/components/lead-form';
 import Image from 'next/image';
 
 const Offerings = () => {

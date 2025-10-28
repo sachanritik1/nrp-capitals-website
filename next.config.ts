@@ -1,9 +1,11 @@
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
+import bundleAnalyzer from '@next/bundle-analyzer';
 
 const nextConfig: NextConfig = {
   experimental: {
     reactCompiler: true,
+    optimizePackageImports: ['icon-library'],
   },
   // Configure `pageExtensions` to include MDX files
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
@@ -18,9 +20,12 @@ const nextConfig: NextConfig = {
   },
   output: 'standalone',
 };
-
 const withMDX = createMDX({
   // Add markdown plugins here, as desired
 });
 
-export default withMDX(nextConfig);
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+});
+
+export default withBundleAnalyzer(withMDX(nextConfig));

@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import FutureValueCalculator from '@/components/calculators/FutureValueCalculator';
+import FutureValueCalculator from '@/components/calculators/future-value-calculator';
 
 const FutureValueCalculatorPage = () => {
   return (

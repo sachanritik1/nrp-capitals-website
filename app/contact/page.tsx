@@ -2,7 +2,7 @@
 
 import { Mail, Phone, MapPin, Clock, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import LeadForm from '@/components/LeadForm';
+import LeadForm from '@/components/lead-form';
 
 const Contact = () => {
   return (

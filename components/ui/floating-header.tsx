@@ -1,9 +1,9 @@
-import React from 'react';
 import { Grid2x2PlusIcon, MenuIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetFooter } from '@/components/ui/sheet';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import React from 'react';
 
 export function FloatingHeader() {
   const [open, setOpen] = React.useState(false);

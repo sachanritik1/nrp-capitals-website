@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import StepUpSIPCalculator from '@/components/calculators/StepUpSIPCalculator';
+import StepUpSIPCalculator from '@/components/calculators/step-up-sip-calculator';
 
 const StepUpSIPCalculatorPage = () => {
   return (

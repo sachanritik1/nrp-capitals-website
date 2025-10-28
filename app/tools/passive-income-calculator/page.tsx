@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import PassiveIncomeCalculator from '@/components/calculators/PassiveIncomeCalculator';
+import PassiveIncomeCalculator from '@/components/calculators/passive-income-calculator';
 
 const PassiveIncomeCalculatorPage = () => {
   return (

@@ -15,7 +15,7 @@ import {
   calculateStepUpSIPByAmount,
 } from '@/lib/finance-utils';
 import { useCurrencyFormatter } from '@/hooks/use-currency-formatter';
-import StepUpSIPChart from './StepUpSIPChart';
+import StepUpSIPChart from './step-up-sip-chart';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 
