@@ -1,9 +1,9 @@
-import { Spotlight } from '@/components/ui/spotlight-new';
+import LazySpotlight from '../lazy-spotlight';
 
 const ChallengeSolution = () => {
   return (
     <section className="section-padding bg-background relative overflow-hidden">
-      <Spotlight
+      <LazySpotlight
         gradientFirst="radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(43, 63%, 52%, 0.15) 0, hsla(213, 72%, 15%, 0.08) 50%, hsla(43, 63%, 52%, 0) 80%)"
         gradientSecond="radial-gradient(50% 50% at 50% 50%, hsla(43, 63%, 52%, 0.1) 0, hsla(213, 72%, 15%, 0.05) 80%, transparent 100%)"
         gradientThird="radial-gradient(50% 50% at 50% 50%, hsla(213, 72%, 15%, 0.08) 0, hsla(43, 63%, 52%, 0.04) 80%, transparent 100%)"

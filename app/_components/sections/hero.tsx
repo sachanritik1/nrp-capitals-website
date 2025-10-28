@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { TypewriterEffectSmooth } from '@/components/ui/typewriter-effect';
 import { LeadFormDialog } from '@/components/lead-form-dialog';
+import LazyTypewriter from '../lazy-typewriter';
 
 const Hero = () => {
   return (
@@ -33,7 +33,7 @@ const Hero = () => {
           {/* Content */}
           <div className="fade-in space-y-8">
             <h1 className="text-primary-foreground">
-              <TypewriterEffectSmooth
+              <LazyTypewriter
                 words={[
                   { text: 'Give' },
                   { text: 'Every' },
