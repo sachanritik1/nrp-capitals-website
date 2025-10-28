@@ -297,7 +297,7 @@ const TestimonialCard = ({
                   >
                     {testimonial.name}
                   </motion.p>
-                  <div className="font-tiemposHeadline text-foreground px-0 py-6 text-lg leading-snug font-thin tracking-wide lowercase md:px-0 md:text-xl">
+                  <div className="font-tiemposHeadline text-foreground px-0 py-6 text-lg leading-snug font-thin tracking-wide md:px-0 md:text-xl">
                     <Quote className="text-muted-foreground mb-2 h-6 w-6" />
                     {testimonial.description}
                   </div>
@@ -344,7 +344,7 @@ const TestimonialCard = ({
           </motion.div>
           <motion.p
             layoutId={layout ? `title-${testimonial.name}` : undefined}
-            className="font-tiemposHeadline text-foreground mt-4 px-3 text-center text-2xl font-normal [text-wrap:balance] lowercase md:text-2xl"
+            className="font-tiemposHeadline text-foreground mt-4 px-3 text-center text-2xl font-normal [text-wrap:balance] md:text-2xl"
           >
             {testimonial.description.length > 100
               ? `${testimonial.description.slice(0, 100)}...`
@@ -352,16 +352,16 @@ const TestimonialCard = ({
           </motion.p>
           <motion.p
             layoutId={layout ? `category-${testimonial.name}` : undefined}
-            className="font-tiemposHeadline text-primary mt-5 text-center text-xl font-thin lowercase italic md:text-2xl"
+            className="font-tiemposHeadline text-primary mt-5 text-center text-xl font-thin italic md:text-2xl"
           >
             {testimonial.name}.
           </motion.p>
           <motion.p
             layoutId={layout ? `category-${testimonial.name}` : undefined}
-            className="font-tiemposHeadline text-muted-foreground mt-1 text-center text-base font-thin lowercase italic underline decoration-1 underline-offset-8 md:text-base"
+            className="font-tiemposHeadline text-muted-foreground mt-1 text-center text-xs font-normal italic underline decoration-1 underline-offset-8 md:text-sm"
           >
-            {testimonial.designation.length > 25
-              ? `${testimonial.designation.slice(0, 25)}...`
+            {testimonial.designation.length > 40
+              ? `${testimonial.designation.slice(0, 40)}...`
               : testimonial.designation}
           </motion.p>
         </div>
