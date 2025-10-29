@@ -163,11 +163,7 @@ const Header = () => {
                 {link.hasSubmenu && link.submenuId ? (
                   <button
                     type="button"
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                      isActive(link.path)
-                        ? 'text-accent underline'
-                        : 'text-foreground'
-                    } hover:text-accent hover:underline`}
+                    className={`text-foreground hover:text-accent rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:underline`}
                     onMouseEnter={() => {
                       cancelClose();
                       setOpenDesktopMenu(link.submenuId!);
@@ -284,7 +280,7 @@ const Header = () => {
                       <Link
                         href={{ pathname: item.pathname, hash: item.hash }}
                         data-submenu-link
-                        className="hover:bg-accent/10 hover:text-accent focus:bg-accent/10 block space-y-1 rounded-md p-3 leading-none no-underline transition-colors outline-none select-none"
+                        className="hover:bg-accent/10 hover:text-accent focus-visible:ring-accent/40 block space-y-1 rounded-md p-3 leading-none no-underline transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2"
                         onClick={() => setOpenDesktopMenu(null)}
                         tabIndex={0}
                       >
