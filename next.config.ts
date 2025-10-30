@@ -3,10 +3,11 @@ import createMDX from '@next/mdx';
 import bundleAnalyzer from '@next/bundle-analyzer';
 
 const nextConfig: NextConfig = {
+  reactCompiler: true,
   experimental: {
-    reactCompiler: true,
-    optimizePackageImports: ['lucide-react, motion/react'],
+    optimizePackageImports: ['lucide-react', 'motion/react'],
   },
+
   // Configure `pageExtensions` to include MDX files
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   typedRoutes: true,
@@ -32,4 +33,5 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 
+// export default withBundleAnalyzer(nextConfig);
 export default withBundleAnalyzer(withMDX(nextConfig));
