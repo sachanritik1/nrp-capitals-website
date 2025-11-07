@@ -72,7 +72,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/offererings"
+                  href="/offerings"
                   className="hover:text-accent text-sm transition-colors"
                 >
                   Offerings
